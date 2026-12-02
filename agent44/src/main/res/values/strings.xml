@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every piece of text the SDK's screens show. To reword or translate them, define strings
+  with the same names in your app's own res/values (and res/values-<lang>) files: your
+  app's resources win over the library's.
+-->
+<resources>
+    <string name="a44_messenger_title">Messages</string>
+    <string name="a44_new_conversation">Send us a message</string>
+    <string name="a44_recent_conversations">Your conversations</string>
+    <string name="a44_see_all_conversations">See all</string>
+    <string name="a44_no_conversations">No conversations yet</string>
+    <string name="a44_composer_hint">Compose your message…</string>
+    <string name="a44_send">Send</string>
+    <!-- The composer's paperclip, which attaches a file (a PDF, a text file or an image). -->
+    <string name="a44_attach">Attach</string>
+    <string name="a44_attach_photo">Photo</string>
+    <string name="a44_attach_file">File</string>
+    <string name="a44_attach_photo_tooltip">Attach a photo</string>
+    <string name="a44_you">You</string>
+    <string name="a44_support">Support</string>
+    <string name="a44_closed_conversation">This conversation is closed. Write to reopen it.</string>
+    <string name="a44_rate_title">How did we do?</string>
+    <string name="a44_rate_comment_hint">Anything to add? (optional)</string>
+    <string name="a44_rate_submit">Send rating</string>
+    <string name="a44_rate_thanks">Thanks for your rating</string>
+    <string name="a44_sources">Sources</string>
+    <string name="a44_help_title">Help</string>
+    <string name="a44_search_help">Search for help</string>
+    <string name="a44_no_results">No articles match</string>
+    <string name="a44_search_title">Search</string>
+    <string name="a44_clear_search">Clear</string>
+    <string name="a44_cant_find_it">Can\'t find it?</string>
+    <string name="a44_ask_ai">Ask AI</string>
+    <string name="a44_ask_ai_hint">Ask a question…</string>
+    <string name="a44_ask_ai_no_answer">We couldn\'t find an answer in our help articles.</string>
+    <string name="a44_ask_ai_interrupted">The answer was cut off. Try again.</string>
+    <string name="a44_contact_team">Talk to the team</string>
+    <string name="a44_was_this_helpful">Was this helpful?</string>
+    <string name="a44_yes">Yes</string>
+    <string name="a44_no">No</string>
+    <string name="a44_feedback_thanks">Thanks for the feedback</string>
+    <string name="a44_articles">Articles</string>
+    <string name="a44_collections">Collections</string>
+    <string name="a44_featured">Popular articles</string>
+    <string name="a44_latest_news">Latest news</string>
+    <string name="a44_whats_new">What\'s new</string>
+    <string name="a44_changelog_title">What\'s new</string>
+    <string name="a44_changelog_empty">No updates yet</string>
+    <string name="a44_load_more">Load more</string>
+    <string name="a44_label_new">New</string>
+    <string name="a44_label_improved">Improved</string>
+    <string name="a44_label_fixed">Fixed</string>
+    <string name="a44_retry">Try again</string>
+    <string name="a44_something_went_wrong">Something went wrong</string>
+    <string name="a44_offline">You\'re offline. Check your connection and try again.</string>
+    <string name="a44_close">Close</string>
+    <string name="a44_back">Back</string>
+    <string name="a44_reply">Reply</string>
+    <string name="a44_reply_hint">Reply…</string>
+    <string name="a44_update_now">Update now</string>
+    <!-- Under a force update's "Update now": opens the chat, for someone who can't update. -->
+    <string name="a44_contact_support">Contact support</string>
+    <!-- Over a recommended update: "Version 2.4". -->
+    <string name="a44_version">Version %1$s</string>
+    <!-- After the sender's name on a chat message: "Priya from Lingoroo". -->
+    <string name="a44_from_workspace">from %1$s</string>
+    <string name="a44_chat_title">Chat</string>
+    <string name="a44_online">Online</string>
+    <!-- The status line when the AI agent answers first; %1$s is its name. -->
+    <string name="a44_ai_answers_right_away">%1$s answers right away</string>
+    <string name="a44_today">Today</string>
+    <string name="a44_yesterday">Yesterday</string>
+    <string name="a44_sent">Sent</string>
+    <string name="a44_sending">Sending…</string>
+    <string name="a44_not_sent">Not sent. Check your connection.</string>
+    <string name="a44_delete_unsent">Delete</string>
+    <!-- For screen readers, the typing indicator; %1$s is who is writing. -->
+    <string name="a44_typing">%1$s is typing…</string>
+    <string name="a44_history">Previous conversations</string>
+    <string name="a44_search_help_tooltip">Search help</string>
+    <!-- A field's button. -->
+    <string name="a44_submit">Send</string>
+    <string name="a44_first_reply_note">We\'ll get back to you here as soon as we can.</string>
+    <!-- The pill next to the AI agent's name. -->
+    <string name="a44_ai_label">AI</string>
+    <!-- The launcher's content description. -->
+    <string name="a44_chat_with_us">Chat with us</string>
+    <string name="a44_new_conversation_short">New conversation</string>
+    <string name="a44_start_card_title">How can we help?</string>
+    <string name="a44_home_greeting">Hi there!</string>
+    <string name="a44_home_tab">Home</string>
+    <string name="a44_updates_tab">Updates</string>
+    <plurals name="a44_unread_conversations">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
+    <string name="a44_recent_message">Recent message</string>
+    <!-- Read out by TalkBack when a reply arrives while the chat is open: who wrote it, then its text. -->
+    <string name="a44_incoming_message">%1$s: %2$s</string>
+    <string name="a44_sent_a_file">Sent a file</string>
+    <string name="a44_latest_updates">Latest updates</string>
+    <string name="a44_earlier">Earlier</string>
+    <string name="a44_ask_question">Ask a question</string>
+    <!-- A conversation without a subject; %1$s is the workspace's name. -->
+    <string name="a44_conversation_with">%1$s support</string>
+    <plurals name="a44_article_count">
+        <item quantity="one">%1$d article</item>
+        <item quantity="other">%1$d articles</item>
+    </plurals>
+    <string name="a44_powered_by">Powered by</string>
+    <string name="a44_just_now">now</string>
+    <string name="a44_minutes_ago">%1$dm</string>
+    <string name="a44_hours_ago">%1$dh</string>
+    <!-- For screen readers, the rating's stars: "3 of 5". -->
+    <string name="a44_rating_star">%1$d of %2$d</string>
+    <!-- In a survey's optional comment box. -->
+    <string name="a44_survey_comment_hint">Tell us more (optional)</string>
+    <!-- In the answer box of a survey that asks for words. -->
+    <string name="a44_survey_answer_hint">Your answer</string>
+    <string name="a44_survey_not_likely">Not likely</string>
+    <string name="a44_survey_very_likely">Very likely</string>
+    <!-- For screen readers, a survey score: "7 out of 10". -->
+    <string name="a44_survey_score">%1$d out of %2$d</string>
+    <!-- After a high star rating, when the survey offers the store page. -->
+    <string name="a44_survey_store_title">Thanks! Would you rate us on the store too?</string>
+    <string name="a44_survey_store_body">It takes a moment and helps a lot.</string>
+    <string name="a44_survey_rate_on_store">Rate the app</string>
+    <string name="a44_play_video">Play %1$s video</string>
+    <string name="a44_gif">GIF</string>
+    <string name="a44_citation">source %1$d</string>
+    <string name="a44_citation_with_title">Source %1$d: %2$s</string>
+    <string name="a44_attachment_limit">You can attach up to 10 files to a message</string>
+    <string name="a44_attachment_unsupported">Attach an image, a PDF or a text file</string>
+    <string name="a44_attachment_too_large">Files can be up to 10 MB</string>
+    <string name="a44_attachment_pick_failed">Couldn\'t open that file. Try again.</string>
+    <string name="a44_remove_attachment">Remove %1$s</string>
+    <string name="a44_not_now">Not now</string>
+    <!-- Under an AI agent's confirm card once the user confirmed, while the action runs. -->
+    <string name="a44_confirm_working">Confirmed. Working on it…</string>
+    <!-- Under a confirm card whose action ran. -->
+    <string name="a44_confirm_done">Done</string>
+    <!-- Under a confirm card whose action failed. -->
+    <string name="a44_confirm_failed">That didn\'t work. The team will follow up.</string>
+    <!-- Under a confirm card the user cancelled. -->
+    <string name="a44_confirm_cancelled">Cancelled</string>
+    <!-- Under a confirm card nobody answered in time. -->
+    <string name="a44_confirm_expired">This request expired.</string>
+    <!-- The notification channel for replies and campaigns (Settings › Notifications). -->
+    <string name="a44_notification_channel">Messages from support</string>
+    <!-- In place of the SDK's screens when its public key is missing or refused, in release builds. -->
+    <string name="a44_support_unavailable">Support isn\'t available right now.</string>
+    <!-- Key setup help: only debuggable builds show these, for the app's developers. -->
+    <string name="a44_key_setup_title">agent44 isn\'t set up</string>
+    <!-- %1$s is agent44's reason, in English. -->
+    <string name="a44_key_setup_refused">agent44 refused the public SDK key: %1$s.</string>
+    <string name="a44_key_setup_how">To get a key</string>
+    <string name="a44_key_setup_step_1">In the agent44 dashboard, open Settings › Apps.</string>
+    <string name="a44_key_setup_step_2">Pick your app (or add it), then open SDK &amp; keys.</string>
+    <string name="a44_key_setup_step_3">Create an SDK key and copy it: it starts with a44_pub_.</string>
+    <string name="a44_key_setup_step_4">Pass it to Agent44.configure(context, publicKey) and restart the app.</string>
+    <string name="a44_key_setup_debug_only">Only debug builds show these steps.</string>
+    <!-- The number before each key setup step: "1." -->
+    <string name="a44_step_number">%1$d.</string>
+    <!-- The unread badge's cap: more than 99 unread. -->
+    <string name="a44_badge_overflow">99+</string>
+    <!-- For screen readers, the swipe on an in-app banner that dismisses it. -->
+    <string name="a44_dismiss">Dismiss</string>
+    <!-- For screen readers, two things read together: a speaker and a time ("Priya, 10:42"), or a tab and its unread count. -->
+    <string name="a44_message_label">%1$s, %2$s</string>
+    <!-- Under the user's last message once agent44 has it: "Sent · 10:42". -->
+    <string name="a44_sent_at">Sent · %1$s</string>
+</resources>

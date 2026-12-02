@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <activity
+            android:name="ai.agent44.ui.Agent44Activity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:theme="@style/Agent44.Theme"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name="ai.agent44.ui.Agent44OverlayActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:theme="@style/Agent44.Theme.Overlay"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>
