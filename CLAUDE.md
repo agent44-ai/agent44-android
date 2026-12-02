@@ -4,7 +4,7 @@ Guidance for Claude (and humans) working in this repo. Keep it current: when a c
 
 ## What this is
 
-agent44 for Android: the native Kotlin + Jetpack Compose SDK for [agent44](https://agent44.ai). It's a port of **agent44-flutter** (`harithwick/agent44-flutter`, `lib/src/`), and talks to the API documented in **agent44-nextjs** (`docs/sdk/*.md`, `docs/developers/api-*.md`, routes in `app/api/v1/**`).
+agent44 for Android: the native Kotlin + Jetpack Compose SDK for [agent44](https://agent44.ai). It's a port of **agent44-flutter** (`agent44-ai/agent44-flutter`, `lib/src/`), and talks to the API documented in **agent44-nextjs** (`docs/sdk/*.md`, `docs/developers/api-*.md`, routes in `app/api/v1/**`).
 
 **Keep in step with agent44-flutter and the server contracts.** Wire behaviour must match the Flutter SDK exactly: endpoints, headers (`Authorization: Bearer`, `X-A44-Anonymous-Id`, `X-A44-User-Id`, `X-A44-User-Hash`, and `X-A44-SDK` / `X-A44-SDK-Version` / `X-A44-Platform` naming the SDK, its version and the OS on every request), body fields, ETag caching, retries (GETs only), client ids and the outbox, polling and `X-A44-Poll-After`, the NDJSON Ask AI stream, identify semantics, device attribute keys, in-app message rules, push payload keys. When the Flutter SDK or the server changes one of these, change it here too. Where Flutter and the server disagree, the server's code wins. The only intended differences are platform ones: `User-Agent: agent44-android/<version>`, `sdk: android` in the device attributes and `X-A44-SDK: android`, Android storage and Keystore, FCM without a Firebase dependency, and Google Play as the fallback store page.
 
@@ -12,7 +12,7 @@ agent44 for Android: the native Kotlin + Jetpack Compose SDK for [agent44](https
 
 | Path | What |
 |---|---|
-| `agent44/` | The library (namespace `ai.agent44`, published as `com.github.harithwick:agent44-android` through JitPack) |
+| `agent44/` | The library (namespace `ai.agent44`, published as `com.github.agent44-ai:agent44-android` through JitPack) |
 | `agent44/src/main/java/ai/agent44/Agent44.kt` | The public facade (`Agent44` object): configure, users, screens, in-app messages, push |
 | `…/Agent44Client.kt` | The headless client: every API, no UI (Flutter's `client.dart`) |
 | `…/core/` | HTTP (`Agent44Http`, OkHttp), identity, storage (SharedPreferences, Keystore, `SecureIdentityStorage`), device context, links, JSON readers, logging |
@@ -52,3 +52,7 @@ Builds need JDK 17+ and an Android SDK with platform 36 (`local.properties` `sdk
 
 - Before changing a behaviour, read the Flutter SDK's version of it and the server's route; add a unit test with every bug fix in the core.
 - Commit messages: short imperative subject, body explaining why.
+
+## Releasing
+
+Trunk-based: `main` only, squash-merged PRs with Conventional Commit titles, and a `vX.Y.Z` tag runs `.github/workflows/release.yml`. The steps are in `RELEASING.md`; contributor rules in `CONTRIBUTING.md`.

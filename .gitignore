@@ -14,3 +14,10 @@ captures/
 *.keystore
 !debug.keystore
 .DS_Store
+
+# Secrets and signing files never belong here.
+.env
+.env.*
+*.jks
+google-services.json
+*.p12

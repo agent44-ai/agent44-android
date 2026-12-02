@@ -7,7 +7,7 @@ plugins {
 /** The SDK's version: the User-Agent, the `sdk_version` attribute. Keep in step with CHANGELOG.md. */
 val sdkVersion = "0.7.0"
 
-group = "com.github.harithwick"
+group = "com.github.agent44-ai"
 // JitPack builds from a tag and passes it as VERSION; local and CI builds use sdkVersion.
 version = System.getenv("VERSION")?.takeIf { it.isNotBlank() } ?: sdkVersion
 
@@ -84,18 +84,18 @@ dependencies {
 publishing {
     publications {
         register<MavenPublication>("release") {
-            groupId = "com.github.harithwick"
+            groupId = "com.github.agent44-ai"
             artifactId = "agent44-android"
             version = project.version.toString()
             afterEvaluate { from(components["release"]) }
             pom {
                 name.set("agent44 for Android")
                 description.set("In-app support chat, help center with AI answers, in-app messages, force updates, What's New and push for Android apps.")
-                url.set("https://github.com/harithwick/agent44-android")
+                url.set("https://github.com/agent44-ai/agent44-android")
                 licenses {
                     license {
                         name.set("MIT")
-                        url.set("https://github.com/harithwick/agent44-android/blob/main/LICENSE")
+                        url.set("https://github.com/agent44-ai/agent44-android/blob/main/LICENSE")
                     }
                 }
             }

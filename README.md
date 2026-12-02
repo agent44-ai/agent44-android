@@ -2,9 +2,9 @@
 
 Add customer support to your Android app in a few minutes: a chat with your team and AI agent, a help center, "update your app" screens and What's New. You manage all of it from your [agent44](https://agent44.ai) dashboard.
 
-Native Kotlin and Jetpack Compose, for apps built with Compose or Views. It's the Android counterpart of [agent44 for Flutter](https://github.com/harithwick/agent44-flutter): the same screens, talking to agent44 in the same way.
+Native Kotlin and Jetpack Compose, for apps built with Compose or Views. It's the Android counterpart of [agent44 for Flutter](https://github.com/agent44-ai/agent44-flutter): the same screens, talking to agent44 in the same way.
 
-**Other platforms:** [Flutter](https://github.com/harithwick/agent44-flutter) · [iOS](https://github.com/harithwick/agent44-ios) · [React Native](https://github.com/harithwick/agent44-react-native)
+**Other platforms:** [Flutter](https://github.com/agent44-ai/agent44-flutter) · [iOS](https://github.com/agent44-ai/agent44-ios) · [React Native](https://github.com/agent44-ai/agent44-react-native)
 
 **Guides:** [agent44 for Android](https://agent44.ai/platforms/android) · [Force an app update on Android](https://agent44.ai/blog/force-update-ios-android-react-native) · [Show a What's New screen](https://agent44.ai/blog/whats-new-screen) · [developer docs](https://agent44.ai/help-center/developers)
 
@@ -18,7 +18,7 @@ In agent44, open **Settings › Apps**, pick your Android app (or **Add app**) a
 
 ### 2. Add the dependency
 
-The SDK is published with [JitPack](https://jitpack.io/#harithwick/agent44-android). Add the repository in `settings.gradle.kts`:
+The SDK is published with [JitPack](https://jitpack.io/#agent44-ai/agent44-android). Add the repository in `settings.gradle.kts`:
 
 ```kotlin
 dependencyResolutionManagement {
@@ -34,7 +34,7 @@ and the SDK in your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.harithwick:agent44-android:0.7.0")
+    implementation("com.github.agent44-ai:agent44-android:0.7.0")
 }
 ```
 
@@ -479,7 +479,7 @@ Your workspace enforces identity verification: pass a `signature` (or a sign-in 
 
 ## Not yet in this version
 
-Compared with [agent44 for Flutter](https://github.com/harithwick/agent44-flutter) 0.7.0, this version doesn't have these yet:
+Compared with [agent44 for Flutter](https://github.com/agent44-ai/agent44-flutter) 0.7.0, this version doesn't have these yet:
 
 - **Embedding:** the screens open in their own activity; there's no composable to put the messenger, help center or changelog inside your own layout (Flutter's `Agent44.embed`, iOS's `Agent44.embedded`).
 - **GIFs** in the chat show their first frame only, and **audio** messages open as a link.
