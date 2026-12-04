@@ -34,7 +34,7 @@ and the SDK in your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.agent44-ai:agent44-android:0.7.0")
+    implementation("com.github.agent44-ai:agent44-android:v0.7.0")
 }
 ```
 

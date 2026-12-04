@@ -43,16 +43,6 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      # SwiftPM, CocoaPods' :tag and JitPack all read the plain version, so the release also gets an X.Y.Z tag.
-      - name: Add the plain X.Y.Z tag
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          if git ls-remote --exit-code --tags origin "refs/tags/${version}" >/dev/null; then
-            echo "Version ${version} is already published."
-          else
-            git tag "${version}" "$GITHUB_SHA"
-            git push origin "refs/tags/${version}"
-          fi
       - name: GitHub release with the changelog's notes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -71,5 +61,5 @@ jobs:
       - name: Ask JitPack to build it
         continue-on-error: true
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          curl -fsS --max-time 900 -o /dev/null "https://jitpack.io/com/github/agent44-ai/agent44-android/${version}/agent44-android-${version}.pom"
+          tag="$GITHUB_REF_NAME"
+          curl -fsS --max-time 900 -o /dev/null "https://jitpack.io/com/github/agent44-ai/agent44-android/${tag}/agent44-android-${tag}.pom"
