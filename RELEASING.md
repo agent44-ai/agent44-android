@@ -24,7 +24,7 @@ Merge pull requests to `main`. When users will notice a change, add a line under
 
 4. The **Release** workflow (`.github/workflows/release.yml`) checks that the tag matches the version in the code, runs the tests, publishes and creates the GitHub release from the changelog's `## X.Y.Z` section.
 
-JitPack builds the library from a Git tag, and its version is the tag's name, so the workflow adds the plain `X.Y.Z` tag next to `vX.Y.Z` (apps depend on `com.github.agent44-ai:agent44-android:X.Y.Z`), creates the GitHub release and asks JitPack to build it. No credentials are needed.
+JitPack builds the library from a Git tag, and its version is the tag's name, so apps depend on `com.github.agent44-ai:agent44-android:vX.Y.Z`. Tags are only ever `vX.Y.Z`. The workflow creates the GitHub release and asks JitPack to build it. No credentials are needed.
 
 A tag with a suffix (`v0.8.0-beta.1`) makes a prerelease. If the workflow fails before publishing, fix it on `main`, delete the tag (`git push origin :refs/tags/vX.Y.Z`) and tag again. Once a version is published, never reuse its number: release the next patch. Pushing the same tag again is safe: if that version is already published, the workflow says so and still creates the GitHub release.
 
