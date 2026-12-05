@@ -73,6 +73,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,13 +100,20 @@ internal val WideContentWidth = 960.dp
 /** From this width the messenger has a rail at the side instead of the bar at the bottom, and the home has two columns (Flutter's `messengerRailWidth`). */
 internal val RailBreakpoint = 600.dp
 
+/** How wide [ContentColumn]s get: [MaxContentWidth], or [WideContentWidth] beside the messenger's rail, where every tab has the home's column (so the close button stays put). */
+internal val LocalContentWidth = compositionLocalOf { MaxContentWidth }
+
 /** [content] centred and no wider than [maxWidth]. */
 @Composable
-internal fun ContentColumn(modifier: Modifier = Modifier, maxWidth: Dp = MaxContentWidth, content: @Composable () -> Unit) {
+internal fun ContentColumn(modifier: Modifier = Modifier, maxWidth: Dp = LocalContentWidth.current, content: @Composable () -> Unit) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.widthIn(max = maxWidth).fillMaxWidth()) { content() }
     }
 }
+
+/** A [ContentColumn] for a list whose content padding is already [gutter] wide, so its items line up with the title above it. */
+@Composable
+internal fun ListColumn(gutter: Dp = Gutter, content: @Composable () -> Unit) = ContentColumn(maxWidth = LocalContentWidth.current - gutter * 2, content = content)
 
 /**
  * [content] with pull to refresh: [onRefresh] runs while the spinner shows. The content
@@ -225,12 +233,18 @@ internal fun RoundButton(glyph: ImageVector, description: String, onClick: () ->
     ) { GlyphIcon(glyph, 20.dp, palette.text, description) }
 }
 
-/** A tab's large title ("Messages", "Help"…) with the close button at the end. */
+/** A tab's large title ("Messages", "Help"…) with the close button at the end; on a pushed screen, [SmallTopBar]: back at the start. */
 @Composable
 internal fun TitleBar(title: String, onClose: (() -> Unit)? = LocalScope.current.closeAction(), back: Boolean = LocalScope.current.canGoBack()) {
+    if (back && onClose != null) {
+        SmallTopBar(title)
+        return
+    }
     val palette = LocalPalette.current
+    val wide = LocalContentWidth.current > MaxContentWidth
     Row(
-        Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp).defaultMinSize(minHeight = 44.dp),
+        // As far down as the wide home's, whose close button is in the same place.
+        Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = if (wide) 28.dp else 12.dp).defaultMinSize(minHeight = 44.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -244,7 +258,7 @@ internal fun TitleBar(title: String, onClose: (() -> Unit)? = LocalScope.current
             fontWeight = FontWeight.SemiBold,
             letterSpacing = (-0.56).sp,
         )
-        if (onClose != null) CloseButton(back = back, onClick = onClose)
+        if (onClose != null) CloseButton(onClick = onClose)
     }
 }
 

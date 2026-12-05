@@ -6,6 +6,7 @@ import ai.agent44.model.MessageAuthor
 import ai.agent44.model.MessengerSettings
 import ai.agent44.ui.Avatar
 import ai.agent44.ui.ContentColumn
+import ai.agent44.ui.ListColumn
 import ai.agent44.ui.EmptyView
 import ai.agent44.ui.ErrorView
 import ai.agent44.ui.Glyphs
@@ -134,9 +135,9 @@ private fun ConversationGroups(list: List<Conversation>, settings: MessengerSett
     )
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 16.dp, bottom = 16.dp)) {
         for ((label, items) in groups) {
-            item(key = "label:$label") { ContentColumn { SectionLabel(label) } }
+            item(key = "label:$label") { ListColumn { SectionLabel(label) } }
             item(key = "group:$label") {
-                ContentColumn {
+                ListColumn {
                     SdkCard(Modifier.padding(bottom = 20.dp), items.map { c -> { ConversationRow(c, settings) { onOpen(c) } } })
                 }
             }

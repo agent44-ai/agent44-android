@@ -5,6 +5,9 @@ import ai.agent44.model.ChangelogEntry
 import ai.agent44.model.InAppMessageEvent
 import ai.agent44.model.MediaResolver
 import ai.agent44.ui.ContentColumn
+import ai.agent44.ui.ListColumn
+import ai.agent44.ui.LocalContentWidth
+import ai.agent44.ui.MaxContentWidth
 import ai.agent44.ui.DocView
 import ai.agent44.ui.EmptyView
 import ai.agent44.ui.ErrorView
@@ -119,14 +122,14 @@ internal fun ChangelogView(inMessenger: Boolean) {
             loaded -> Refreshable(onRefresh = { load() }, modifier = Modifier.fillMaxSize()) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = Gutter, vertical = 16.dp)) {
                 val latest = entries.first()
                 item(key = latest.id) {
-                    ContentColumn { FeaturedEntry(latest, media) { scope.push(Route.ChangelogEntry(latest.id, latest.title)) } }
+                    ListColumn { FeaturedEntry(latest, media) { scope.push(Route.ChangelogEntry(latest.id, latest.title)) } }
                 }
                 if (entries.size > 1) {
                     item(key = "earlier") {
-                        ContentColumn { Box(Modifier.padding(top = 28.dp, bottom = 0.dp)) { SectionLabel(scope.strings.get(R.string.a44_earlier)) } }
+                        ListColumn { Box(Modifier.padding(top = 28.dp, bottom = 0.dp)) { SectionLabel(scope.strings.get(R.string.a44_earlier)) } }
                     }
                     items(entries.drop(1), key = { it.id }) { entry ->
-                        ContentColumn { EarlierRow(entry) { scope.push(Route.ChangelogEntry(entry.id, entry.title)) } }
+                        ListColumn { EarlierRow(entry) { scope.push(Route.ChangelogEntry(entry.id, entry.title)) } }
                     }
                 }
                 if (next != null) {
@@ -194,7 +197,9 @@ private fun FeaturedEntry(entry: ChangelogEntry, media: MediaResolver, onClick: 
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
     ) {
         if (image != null) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)).background(palette.chip)) {
+            // Beside the messenger's rail 16:9 across the column would fill the screen.
+            val wide = LocalContentWidth.current > MaxContentWidth
+            Box(Modifier.fillMaxWidth().then(if (wide) Modifier.height(340.dp) else Modifier.aspectRatio(16f / 9f)).clip(RoundedCornerShape(16.dp)).background(palette.chip)) {
                 ai.agent44.ui.RemoteImage(image, null, Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Crop, 1024)
             }
             Spacer(Modifier.height(12.dp))

@@ -16,6 +16,10 @@ import ai.agent44.ui.engagement.InAppMessageContent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.findViewTreeLifecycleOwner
@@ -76,7 +80,10 @@ internal object AndroidInAppPresenter : InAppMessagePresenter {
         }
         view.setContent {
             Agent44Frame(navigator = null, background = false) {
-                Banner(session.message, session.onEvent) { remove() }
+                // In the middle on tablets, where the banner is narrower than the window.
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Banner(session.message, session.onEvent) { remove() }
+                }
             }
         }
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

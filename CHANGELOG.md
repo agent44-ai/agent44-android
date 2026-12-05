@@ -1,3 +1,15 @@
+## Unreleased
+
+### Fixed
+
+- Phones: the chat's header has the buttons on one row and the team card on its own row below, so the name and reply time are no longer squeezed. Held sideways with the keyboard up, the chat and Ask AI drop their header so the message box and Send fit above the keyboard.
+- Messages that failed for want of a connection go out again as soon as the device is back online, instead of at the chat's next poll (up to a minute later). The SDK's manifest now also declares `ACCESS_NETWORK_STATE` for this.
+- The status and navigation bar icons follow the screens' light or dark look, also when the device switches to dark mode with a screen up.
+- The phone home shows the workspace's name beside its logo, as Flutter and the web do.
+- Tablets: every messenger tab has the home's column, as in the Flutter SDK, so the close button stays in one place and titles line up with what's under them. Banners sit in the middle, and a carousel's cards use the chat's whole column.
+- Pushed screens (the conversation list opened from a chat, help search, Ask AI) have back at the start, like a help collection's page.
+- The home's newest update has the changelog's label colours: "New" in the brand colour, the others grey.
+
 ## 0.8.0
 
 ### Added

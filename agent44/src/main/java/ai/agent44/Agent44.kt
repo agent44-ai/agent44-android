@@ -5,6 +5,8 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Bundle
 import ai.agent44.core.Agent44ErrorContext
 import ai.agent44.core.Agent44ErrorHandler
@@ -360,6 +362,34 @@ object Agent44 {
                     client.outbox.retryFailed()
                 }
             })
+        }
+        watchConnection(app)
+    }
+
+    /**
+     * Messages that failed for want of a connection go out as soon as the device is back online,
+     * not at the chat's next poll (which backs off to a minute while offline). Needs
+     * ACCESS_NETWORK_STATE, which the SDK's manifest declares; without it, nothing changes.
+     */
+    private fun watchConnection(app: Context) {
+        val connectivity = app.getSystemService(ConnectivityManager::class.java) ?: return
+        try {
+            connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+                private var lost = false
+                override fun onLost(network: Network) {
+                    lost = true
+                }
+
+                override fun onAvailable(network: Network) {
+                    if (!lost) return
+                    lost = false
+                    mainScope.launch { _client?.outbox?.retryFailed() }
+                }
+            })
+        } catch (e: SecurityException) {
+            // The app removed ACCESS_NETWORK_STATE: retries wait for the next poll or resume.
+        } catch (e: RuntimeException) {
+            // Too many callbacks registered by the app (Android caps them): same.
         }
     }
 

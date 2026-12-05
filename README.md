@@ -40,7 +40,7 @@ dependencies {
 
 It needs **minSdk 24** (Android 7.0), compileSdk 36, Java 17 and **Kotlin 2.2 or newer** (the Kotlin Gradle plugin your app builds with). It brings OkHttp, Kotlin coroutines, kotlinx.serialization and Jetpack Compose; the screens use their own theme, so nothing in your app's theme changes.
 
-The SDK's manifest adds the `INTERNET` permission and its two activities; you don't need to add anything.
+The SDK's manifest adds the `INTERNET` and `ACCESS_NETWORK_STATE` permissions (the second resends unsent messages as soon as the device is back online) and its two activities; you don't need to add anything.
 
 ### 3. Start the SDK
 

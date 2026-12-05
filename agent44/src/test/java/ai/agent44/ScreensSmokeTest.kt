@@ -14,6 +14,7 @@ import ai.agent44.model.PickerContent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -26,6 +27,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -110,6 +112,17 @@ class ScreensSmokeTest {
         compose.onNodeWithText("Dark mode").assertExists()
         compose.onNodeWithText("Messages").performClick()
         waitForText("Ask a question")
+    }
+
+    @Config(qualifiers = "w1280dp-h800dp")
+    @Test fun onATabletTheCloseButtonStaysPutBetweenTabs() {
+        show(Route.Messenger())
+        waitForText("Hi Ada")
+        fun close() = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
+        val home = close()
+        compose.onNodeWithText("Messages").performClick()
+        waitForText("Ask a question")
+        assertEquals(home, close())
     }
 
     @Test fun aConversationShowsItsMessagesRichContentAndRating() {

@@ -31,7 +31,7 @@ import ai.agent44.ui.Route
 import ai.agent44.ui.SdkCard
 import ai.agent44.ui.SectionLabel
 import ai.agent44.ui.StrongButton
-import ai.agent44.ui.MaxContentWidth
+import ai.agent44.ui.LocalContentWidth
 import ai.agent44.ui.RailBreakpoint
 import ai.agent44.ui.Refreshable
 import ai.agent44.ui.ScreenCache
@@ -80,6 +80,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -216,7 +217,9 @@ internal fun MessengerScreen(initialTab: String) {
             Row(Modifier.fillMaxSize()) {
                 SideRail(current.settings, tabs, shown, unread, ::select)
                 // The rail takes the start inset; the page keeps clear of the navigation bar itself.
-                page(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding())
+                CompositionLocalProvider(LocalContentWidth provides WideContentWidth) {
+                    page(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding())
+                }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
@@ -274,7 +277,7 @@ private fun HomeTab(home: Home, wide: Boolean, onStart: () -> Unit, onRefresh: s
         Box(Modifier.fillMaxSize().background(palette.page).verticalScroll(rememberScrollState())) {
             BrandBackdrop(Modifier.fillMaxWidth(), fill = false)
             Column(Modifier.fillMaxWidth()) {
-                ContentColumn(maxWidth = if (wide) WideContentWidth else MaxContentWidth) {
+                ContentColumn {
                     Column(Modifier.statusBarsPadding().padding(start = Gutter, end = Gutter, top = if (wide) 28.dp else 12.dp)) {
                         if (wide) {
                             // The logo is on the rail: the name alone, clear of the close button.
@@ -320,7 +323,12 @@ private fun HomeTab(home: Home, wide: Boolean, onStart: () -> Unit, onRefresh: s
                 }
             }
             scope.closeAction()?.let {
-                Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = if (wide) 28.dp else 12.dp, end = Gutter)) { CloseButton(onClick = it) }
+                // At the column's end, as in the other tabs' titles.
+                ContentColumn {
+                    Box(Modifier.fillMaxWidth().statusBarsPadding().padding(top = if (wide) 28.dp else 12.dp, end = Gutter), contentAlignment = Alignment.TopEnd) {
+                        CloseButton(onClick = it)
+                    }
+                }
             }
         }
     }
@@ -349,10 +357,16 @@ private fun Section(label: String, content: @Composable () -> Unit) {
 private fun Brand(settings: MessengerSettings) {
     val palette = LocalPalette.current
     Row(Modifier.height(44.dp).padding(end = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        val name = settings.name.trim()
         if (!settings.logoUrl.isNullOrEmpty()) {
-            RemoteImage(settings.logoUrl, settings.name, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)), ContentScale.Crop, 160)
-        } else if (settings.name.isNotEmpty()) {
-            Text(settings.name, color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // The logo, then the name beside it, as in the Flutter SDK and on the web.
+            RemoteImage(settings.logoUrl, null, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)), ContentScale.Crop, 160)
+            if (name.isNotEmpty()) {
+                Spacer(Modifier.width(12.dp))
+                Text(name, Modifier.weight(1f, fill = false), color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        } else if (name.isNotEmpty()) {
+            Text(name, Modifier.weight(1f, fill = false), color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.weight(1f))
         Box {
@@ -408,7 +422,10 @@ private fun UpdateCard(entry: ChangelogEntry, media: MediaResolver, onClick: () 
             if (image != null) RemoteImage(image, null, Modifier.fillMaxWidth().height(160.dp), ContentScale.Crop, 1024)
             Column(Modifier.padding(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    entry.labels.forEach { Pill(scope.strings.changelogLabel(it)) }
+                    entry.labels.forEach {
+                        // "New" in the brand colour, the others grey, as in the changelog.
+                        if (it == "new") Pill(scope.strings.changelogLabel(it)) else Pill(scope.strings.changelogLabel(it), palette.chip, palette.text)
+                    }
                     Text(scope.strings.shortDate(entry.publishedAt), color = palette.muted, fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(6.dp))
