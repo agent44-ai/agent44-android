@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.7.1
+
+### Release
+
+- Releases are tagged `vX.Y.Z` only (no plain `X.Y.Z` tag any more): the JitPack version is `v0.7.1`.
 
 ### Added
 
