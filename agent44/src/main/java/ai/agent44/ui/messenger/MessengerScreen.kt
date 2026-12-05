@@ -15,7 +15,9 @@ import ai.agent44.ui.GreetingText
 import ai.agent44.ui.CardRow
 import ai.agent44.ui.CloseButton
 import ai.agent44.ui.ContentColumn
+import ai.agent44.ui.EnterKind
 import ai.agent44.ui.ErrorView
+import ai.agent44.ui.enter
 import ai.agent44.ui.GlyphIcon
 import ai.agent44.ui.Glyphs
 import ai.agent44.ui.Gutter
@@ -81,6 +83,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -176,8 +179,11 @@ internal fun MessengerScreen(initialTab: String) {
     val shown = if (tab in tabs) tab else MessengerTab.HOME
     val unread by Agent44.unreadCount.collectAsState()
     val holder = rememberSaveableStateHolder()
+    // The first page shows at once; a page picked from the tabs fades in and rises 4dp (M3).
+    var switched by remember { mutableStateOf(false) }
     fun select(selected: MessengerTab) {
         if (selected == tab) return
+        switched = true
         tab = selected
         // Back home, it shows what changed meanwhile.
         if (selected == MessengerTab.HOME) generation++
@@ -186,18 +192,22 @@ internal fun MessengerScreen(initialTab: String) {
         val wide = maxWidth >= RailBreakpoint
         val page: @Composable (Modifier) -> Unit = { modifier ->
             Box(modifier) {
-                holder.SaveableStateProvider(shown.name) {
-                    when (shown) {
-                        MessengerTab.HOME -> HomeTab(
-                            current, wide,
-                            onStart = { scope.push(Route.NewConversation()) },
-                            onRefresh = { reload() },
-                        )
-                        MessengerTab.MESSAGES -> Box(Modifier.statusBarsPadding()) {
-                            ConversationListView(current.settings, revision) { list -> Agent44.setUnreadCount(list.count { it.unread }) }
+                key(shown) {
+                    Box(Modifier.fillMaxSize().enter(EnterKind.TAB, animate = switched)) {
+                        holder.SaveableStateProvider(shown.name) {
+                            when (shown) {
+                                MessengerTab.HOME -> HomeTab(
+                                    current, wide,
+                                    onStart = { scope.push(Route.NewConversation()) },
+                                    onRefresh = { reload() },
+                                )
+                                MessengerTab.MESSAGES -> Box(Modifier.statusBarsPadding()) {
+                                    ConversationListView(current.settings, revision) { list -> Agent44.setUnreadCount(list.count { it.unread }) }
+                                }
+                                MessengerTab.HELP -> Box(Modifier.statusBarsPadding()) { HelpCenterView(tabId = null, showFeatured = false, inMessenger = true) }
+                                MessengerTab.UPDATES -> Box(Modifier.statusBarsPadding()) { ChangelogView(inMessenger = true) }
+                            }
                         }
-                        MessengerTab.HELP -> Box(Modifier.statusBarsPadding()) { HelpCenterView(tabId = null, showFeatured = false, inMessenger = true) }
-                        MessengerTab.UPDATES -> Box(Modifier.statusBarsPadding()) { ChangelogView(inMessenger = true) }
                     }
                 }
             }
@@ -439,7 +449,7 @@ private fun TabIcon(tab: MessengerTab, glyph: ImageVector, size: Dp, color: Colo
                     val badge = measurable.measure(Constraints())
                     layout(0, 0) { badge.placeRelative((size * 0.6f).roundToPx(), (-6).dp.roundToPx()) }
                 },
-            ) { UnreadBadge(unread, size = 16.dp) }
+            ) { UnreadBadge(unread, Modifier.enter(EnterKind.BADGE), size = 16.dp) }
         }
     }
 }

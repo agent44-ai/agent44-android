@@ -10,6 +10,7 @@ import ai.agent44.ui.ContentColumn
 import ai.agent44.ui.GlyphIcon
 import ai.agent44.ui.Glyphs
 import ai.agent44.ui.LocalPalette
+import ai.agent44.ui.pressScale
 import ai.agent44.ui.LocalScope
 import ai.agent44.ui.localBitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,6 +20,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -190,10 +192,13 @@ internal fun Composer(initialMessage: String?, onSend: (String, List<OutgoingAtt
                         modifier = Modifier.size(44.dp),
                     ) { GlyphIcon(Glyphs.image, 22.dp, palette.muted, scope.strings.get(R.string.a44_attach_photo_tooltip)) }
                     Spacer(Modifier.weight(1f))
+                    // Presses to 0.94 and springs back (M11); Material fades its colours as text arrives.
+                    val sendInteraction = remember { MutableInteractionSource() }
                     Button(
                         onClick = ::send,
                         enabled = canSend,
-                        modifier = Modifier.defaultMinSize(minHeight = 44.dp),
+                        interactionSource = sendInteraction,
+                        modifier = Modifier.pressScale(sendInteraction).defaultMinSize(minHeight = 44.dp),
                         shape = RoundedCornerShape(14.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         colors = ButtonDefaults.buttonColors(

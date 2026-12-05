@@ -1,14 +1,12 @@
 package ai.agent44.ui
 
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -18,7 +16,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,17 +52,12 @@ internal data class HorizonEyeLayout(val width: Float, val height: Float, val ce
     }
 }
 
-/** Whether the AI agent's eyes move. The SDK's Compose tests turn it off: an endless animation never lets them idle. */
-internal var horizonAnimates = true
-
-@Composable
-private fun motionAllowed(): Boolean {
-    val context = LocalContext.current
-    return remember(context) {
-        horizonAnimates &&
-            android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+/** Whether the AI agent's eyes move: [Agent44Motion.animate]. The SDK's Compose tests turn it off: an endless animation never lets them idle. */
+internal var horizonAnimates: Boolean
+    get() = Agent44Motion.animate
+    set(value) {
+        Agent44Motion.animate = value
     }
-}
 
 /**
  * The AI agent's avatar: the planet from [brand] and two white eyes. [scan] slides the eyes
@@ -75,11 +67,8 @@ private fun motionAllowed(): Boolean {
 @Composable
 internal fun HorizonAvatar(brand: Color, size: Dp = 28.dp, scan: Boolean = false, modifier: Modifier = Modifier) {
     val planet = remember(brand) { HorizonPlanet.from(brand) }
-    val moving = scan && motionAllowed()
-    val swing = if (moving) {
-        val transition = rememberInfiniteTransition(label = "horizon")
-        transition.animateFloat(-1f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse), label = "scan").value
-    } else 0f
+    // Side to side over 1.8 s on the move curve (M7); still under reduced motion.
+    val swing = if (scan) loopProgress(Motion.SCAN_LOOP, Motion.Move, reverse = true, label = "scan")?.let { it * 2 - 1 } ?: 0f else 0f
     Canvas(modifier.size(size).clearAndSetSemantics {}) {
         val d = this.size.minDimension
         val small = size.value < 32f
@@ -96,13 +85,26 @@ internal fun HorizonAvatar(brand: Color, size: Dp = 28.dp, scan: Boolean = false
     }
 }
 
-/** The launcher's eyes, [color] on the brand colour, in a [size] square. */
+/**
+ * The launcher's eyes, [color] on the brand colour, in a [size] square. They blink [blinks]
+ * times, one every 5.5 s, after they appear (M8), then rest open: never an endless loop.
+ */
 @Composable
-internal fun HorizonEyes(color: Color, size: Dp, modifier: Modifier = Modifier) {
+internal fun HorizonEyes(color: Color, size: Dp, modifier: Modifier = Modifier, blinks: Int = 0) {
+    val reduced = reduceMotion()
+    val cycle = remember { Animatable(1f) }
+    LaunchedEffect(blinks, reduced) {
+        if (reduced) return@LaunchedEffect
+        repeat(blinks) {
+            cycle.snapTo(0f)
+            cycle.animateTo(1f, tween(Motion.BLINK_LOOP, easing = LinearEasing))
+        }
+    }
     Canvas(modifier.size(size).clearAndSetSemantics {}) {
         val d = this.size.minDimension
         val w = d * 0.19f
-        drawEyes(HorizonEyeLayout(w, w * 1.85f, d / 2, w * 1.45f), d / 2, d / 2, color)
+        val h = w * 1.85f * Motion.blink(cycle.value)
+        drawEyes(HorizonEyeLayout(w, h, d / 2, w * 1.45f), d / 2, d / 2, color)
     }
 }
 

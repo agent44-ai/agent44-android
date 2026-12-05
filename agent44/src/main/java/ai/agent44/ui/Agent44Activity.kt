@@ -31,6 +31,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -158,13 +160,21 @@ private fun Agent44Root(initial: Route, finish: () -> Unit) {
     Agent44Frame(navigator, onUnavailable = finish, onClose = finish) {
         val holder = rememberSaveableStateHolder()
         BackHandler(enabled = navigator.stack.size > 1) { navigator.pop() }
+        // A pushed screen comes 1/3 of the width in from the end edge with a fade, 280 ms; back
+        // leaves the same way in 240 ms (M2). Under reduced motion, a 120 ms fade.
+        val reduced = reduceMotion()
+        val end = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
         AnimatedContent(
             targetState = navigator.top,
             transitionSpec = {
-                if (navigator.lastWasPush) {
-                    (slideInHorizontally(tween(280)) { it / 3 } + fadeIn(tween(200))) togetherWith fadeOut(tween(160))
-                } else {
-                    fadeIn(tween(200)) togetherWith (slideOutHorizontally(tween(240)) { it / 3 } + fadeOut(tween(200)))
+                when {
+                    reduced -> fadeIn(tween(Motion.MICRO)) togetherWith fadeOut(tween(Motion.MICRO))
+                    navigator.lastWasPush ->
+                        (slideInHorizontally(tween(Motion.MEDIUM, easing = Motion.Enter)) { end * it / 3 } + fadeIn(tween(Motion.MEDIUM, easing = Motion.Enter))) togetherWith
+                            fadeOut(tween(Motion.SHORT, easing = Motion.Leave))
+                    else ->
+                        fadeIn(tween(Motion.SHORT, easing = Motion.Enter)) togetherWith
+                            (slideOutHorizontally(tween(Motion.EXIT, easing = Motion.Leave)) { end * it / 3 } + fadeOut(tween(Motion.EXIT, easing = Motion.Leave)))
                 }
             },
             label = "agent44-screens",

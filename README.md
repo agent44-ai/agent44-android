@@ -471,6 +471,9 @@ Add `maven("https://jitpack.io")` to `dependencyResolutionManagement.repositorie
 **`identify` fails with 401**
 Your workspace enforces identity verification: pass a `signature` (or a sign-in `token`), or generate the secret first. See [Verify your users](#verify-your-users).
 
+**Compose UI tests time out waiting for idle on an SDK screen**
+The SDK's typing dots, the AI agent's eyes and loading placeholders animate while they're on screen. Set `Agent44Motion.animate = false` in your test setup to still them; screens then appear without moving, as with "Remove animations".
+
 ## Advanced: build your own screens
 
 `Agent44.client` is the headless client the screens use: `conversations` (settings, list, create, get with paging and `pollAfterMillis`, send with client ids, markRead, rate, upload), `outbox`, `help` (info, collections, articles, search, feedback, `ask` as a `Flow<AskEvent>`), `engagement` (changelog, posts, in-app messages, events, chat replies), `devices` and `users`. Its calls are main-safe suspend functions.

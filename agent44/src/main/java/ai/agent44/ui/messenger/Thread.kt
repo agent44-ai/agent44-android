@@ -21,17 +21,20 @@ import ai.agent44.ui.ContentColumn
 import ai.agent44.ui.ErrorView
 import ai.agent44.ui.GlyphIcon
 import ai.agent44.ui.Glyphs
+import ai.agent44.ui.EnterKind
+import ai.agent44.ui.EntranceTracker
 import ai.agent44.ui.LoadingView
+import ai.agent44.ui.Motion
+import ai.agent44.ui.enter
+import ai.agent44.ui.loopProgress
 import ai.agent44.ui.LocalPalette
 import ai.agent44.ui.LocalScope
 import ai.agent44.ui.Pill
 import ai.agent44.ui.RemoteImage
 import ai.agent44.ui.RoundButton
 import ai.agent44.ui.localBitmap
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -98,6 +101,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -177,10 +183,13 @@ internal fun ThreadView(
         ErrorView(loadError, modifier.fillMaxSize(), onRetryLoad)
         return
     }
+    // Which entries arrive while the thread is open, to animate (M4, M5); never the first load.
+    val tracker = remember { EntranceTracker() }
     if (loading) {
         LoadingView(modifier.fillMaxSize())
         return
     }
+    val entering = tracker.update(entries.map { it.key })
     val closed = conversation?.isClosed == true
     val typing = if (closed) null else conversation?.typing
     val waitingForTeam = conversation != null && entries.isNotEmpty() && entries.all { it.isFromUser } && !closed && typing == null
@@ -204,9 +213,15 @@ internal fun ThreadView(
             val firstOfGroup = previous == null || !previous.sameSpeaker(entry)
             val lastOfGroup = next == null || !next.sameSpeaker(entry)
             val newDay = previous == null || scope.strings.dayLabel(previous.createdAt) != scope.strings.dayLabel(entry.createdAt)
-            item(key = entry.id) {
+            item(key = entry.key) {
                 ContentColumn {
-                    Column {
+                    val delay = entering[entry.key]
+                    Column(
+                        Modifier.enter(
+                            if (entry.isFromUser) EnterKind.MINE else EnterKind.MESSAGE, animate = delay != null, delayMillis = delay ?: 0,
+                            origin = TransformOrigin(if (entry.isFromUser) 1f else 0f, 1f),
+                        ),
+                    ) {
                         if (newDay) DaySeparator(scope.strings.dayLabel(entry.createdAt))
                         Bubble(
                             entry, settings, firstOfGroup, lastOfGroup, showSent = i == lastUser && lastUser == entries.lastIndex,
@@ -227,6 +242,31 @@ internal fun ThreadView(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Three dots on a 1.2 s loop, each fading 0.35 to 1 and lifting 2dp, 200 ms apart (M6). Still
+ * at 0.7 under reduced motion.
+ */
+@Composable
+private fun TypingDots(color: androidx.compose.ui.graphics.Color) {
+    val loop = loopProgress(Motion.TYPING_LOOP, LinearEasing, reverse = false, label = "typing")
+    val lift = with(LocalDensity.current) { 2.dp.toPx() }
+    Row(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        repeat(3) { i ->
+            Box(
+                Modifier.size(7.dp).graphicsLayer {
+                    if (loop == null) {
+                        alpha = 0.7f
+                    } else {
+                        val (a, up) = Motion.typingDot((loop * Motion.TYPING_LOOP).toInt(), i)
+                        alpha = a
+                        translationY = -up * lift
+                    }
+                }.clip(CircleShape).background(color),
+            )
         }
     }
 }
@@ -311,9 +351,12 @@ private fun Bubble(
     val quickReplies = content is PickerContent && content.isQuickReplies
     val hasBubbleText = entry.body.isNotBlank() && (content == null || content is TextContent || quickReplies)
     val time = scope.strings.time(entry.createdAt)
+    // 70% while on its way, 100% over 120 ms once sent (M5).
+    val sending = entry.outgoing != null && !entry.outgoing.isFailed
+    val opacity by animateFloatAsState(if (sending) Motion.SENDING_ALPHA else 1f, tween(Motion.MICRO), label = "sending")
     Column(Modifier.fillMaxWidth().padding(top = if (firstOfGroup) 10.dp else 2.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
         if (!mine && firstOfGroup) SpeakerName(entry, settings, time)
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.graphicsLayer { alpha = opacity }, verticalAlignment = Alignment.Bottom) {
             if (!mine) {
                 Box(Modifier.width(36.dp)) {
                     if (lastOfGroup) {
@@ -349,7 +392,7 @@ private fun Bubble(
         // last one ("Sent · 10:42" under the newest), as in the Flutter SDK.
         val outgoing = entry.outgoing
         when {
-            outgoing != null && outgoing.isFailed -> FailedRow(entry, handlers)
+            outgoing != null && outgoing.isFailed -> Box(Modifier.enter(EnterKind.FADE)) { FailedRow(entry, handlers) }
             outgoing != null -> Status(scope.strings.get(R.string.a44_sending))
             showSent -> Status(scope.strings.get(R.string.a44_sent_at, time))
             mine && lastOfGroup && !entry.isLocal -> Status(time)
@@ -654,9 +697,10 @@ private fun TypingRow(name: String, isAgent: Boolean, avatarUrl: String?) {
     val palette = LocalPalette.current
     val scope = LocalScope.current
     val label = scope.strings.get(R.string.a44_typing, if (isAgent) "$name (${scope.strings.get(R.string.a44_ai_label)})" else name)
-    val transition = rememberInfiniteTransition(label = "typing")
     Row(
-        Modifier.fillMaxWidth().padding(top = 10.dp).semantics(mergeDescendants = true) { contentDescription = label; liveRegion = LiveRegionMode.Polite },
+        // Pops in (M6, M7); the announcement doesn't wait for it.
+        Modifier.fillMaxWidth().padding(top = 10.dp).enter(EnterKind.POP, origin = TransformOrigin(0f, 1f))
+            .semantics(mergeDescendants = true) { contentDescription = label; liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.Bottom,
     ) {
         Box(Modifier.width(36.dp)) { if (!isAgent) Avatar(avatarUrl, name, 28.dp) }
@@ -666,14 +710,7 @@ private fun TypingRow(name: String, isAgent: Boolean, avatarUrl: String?) {
                 HorizonAvatar(palette.brand, 28.dp, scan = true, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                 return@Surface
             }
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                repeat(3) { i ->
-                    val alpha by transition.animateFloat(
-                        0.3f, 1f, infiniteRepeatable(tween(600, delayMillis = i * 150), RepeatMode.Reverse), label = "dot$i",
-                    )
-                    Box(Modifier.size(7.dp).alpha(alpha).clip(CircleShape).background(palette.muted))
-                }
-            }
+            TypingDots(palette.muted)
         }
     }
 }
