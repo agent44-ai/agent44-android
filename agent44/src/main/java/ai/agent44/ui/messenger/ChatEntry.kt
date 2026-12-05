@@ -30,6 +30,8 @@ internal data class ChatEntry(
     val localImages: Map<String, ByteArray> = emptyMap(),
     /** For the team's side: the AI agent or a workflow ([Message.senderKind]). */
     val senderKind: SenderKind? = null,
+    /** The thread's key for this bubble: a sent message keeps its outgoing one, so it isn't drawn again when the stored copy arrives. */
+    val key: String = id,
 ) {
     val isFromUser get() = author == MessageAuthor.USER
     val clientId get() = outgoing?.clientId
@@ -45,6 +47,7 @@ internal data class ChatEntry(
 
     companion object {
         const val STARTER_PREFIX = "starter_"
+        const val OUT_PREFIX = "out:"
 
         fun fromMessage(m: Message, content: MessageContent?, localImages: Map<String, ByteArray>): ChatEntry {
             val c = content ?: m.content
@@ -59,6 +62,7 @@ internal data class ChatEntry(
             return ChatEntry(
                 m.id, m.author, m.authorName, m.authorAvatarUrl, body, m.attachments, m.sources, c, m.createdAt,
                 localImages = localImages, senderKind = m.senderKind,
+                key = m.clientId?.let { "$OUT_PREFIX$it" } ?: m.id,
             )
         }
 
@@ -82,7 +86,7 @@ internal data class ChatEntry(
         )
 
         fun fromOutgoing(o: OutgoingMessage) = ChatEntry(
-            "out:${o.clientId}", MessageAuthor.USER, null, null, o.body,
+            "$OUT_PREFIX${o.clientId}", MessageAuthor.USER, null, null, o.body,
             attachments = o.attachments.map { Attachment(it.id, it.name, it.type, it.size, "") },
             createdAt = o.createdAt, outgoing = o,
             localImages = o.attachments.mapNotNull { a -> a.bytes?.let { a.id to it } }.toMap(),

@@ -49,6 +49,7 @@ class ScreensSmokeTest {
     @Before fun start() {
         ai.agent44.ui.brandDotsAnimate = false
         ai.agent44.ui.horizonAnimates = false
+        ai.agent44.ui.Agent44Motion.animate = false
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {

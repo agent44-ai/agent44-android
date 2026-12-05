@@ -25,12 +25,15 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -158,13 +161,26 @@ private fun Agent44Root(initial: Route, finish: () -> Unit) {
     Agent44Frame(navigator, onUnavailable = finish, onClose = finish) {
         val holder = rememberSaveableStateHolder()
         BackHandler(enabled = navigator.stack.size > 1) { navigator.pop() }
+        // A pushed screen comes 1/3 of the width in from the end edge with a fade, 280 ms; back
+        // leaves the same way in 240 ms (M2). Under reduced motion, a 120 ms fade.
+        val reduced = reduceMotion()
+        val end = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
         AnimatedContent(
             targetState = navigator.top,
             transitionSpec = {
-                if (navigator.lastWasPush) {
-                    (slideInHorizontally(tween(280)) { it / 3 } + fadeIn(tween(200))) togetherWith fadeOut(tween(160))
-                } else {
-                    fadeIn(tween(200)) togetherWith (slideOutHorizontally(tween(240)) { it / 3 } + fadeOut(tween(200)))
+                when {
+                    reduced -> fadeIn(tween(Motion.MICRO)) togetherWith fadeOut(tween(Motion.MICRO))
+                    // Screens are see-through over the backdrop, so the one below is gone before the new
+                    // one starts to show: no frame shows both screens' text.
+                    navigator.lastWasPush ->
+                        (
+                            slideInHorizontally(tween(Motion.MEDIUM, easing = Motion.Enter)) { end * it / 3 } +
+                                fadeIn(tween(Motion.MICRO, delayMillis = PUSH_HANDOFF, easing = Motion.Enter))
+                            ) togetherWith
+                            fadeOut(tween(PUSH_HANDOFF, easing = LinearEasing))
+                    else ->
+                        fadeIn(tween(Motion.SHORT, easing = Motion.Enter)) togetherWith
+                            (slideOutHorizontally(tween(Motion.EXIT, easing = Motion.Leave)) { end * it / 3 } + fadeOut(tween(Motion.EXIT, easing = Motion.Leave)))
                 }
             },
             label = "agent44-screens",
@@ -221,3 +237,6 @@ internal object OpenConversations {
         if (n <= 0) open.remove(id) else open[id] = n
     }
 }
+
+/** How long a pushed-over screen takes to fade out before the new one fades in. */
+private const val PUSH_HANDOFF = 80

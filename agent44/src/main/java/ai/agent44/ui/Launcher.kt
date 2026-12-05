@@ -7,7 +7,9 @@ import ai.agent44.R
 import ai.agent44.model.LauncherPosition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.defaultMinSize
@@ -18,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,16 +51,23 @@ fun Agent44Launcher(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null
         val palette = LocalPalette.current
         val strings = context.getString(R.string.a44_chat_with_us)
         val label = if (unread > 0) context.getString(R.string.a44_message_label, strings, context.resources.getQuantityString(R.plurals.a44_unread_conversations, unread, unread)) else strings
+        val interaction = remember { MutableInteractionSource() }
         Box(modifier.defaultMinSize(minWidth = 60.dp, minHeight = 60.dp)) {
+            // Presses to 0.94 and springs back (M14); the eyes blink a few times once it appears (M8).
             Surface(
-                Modifier.size(56.dp).align(Alignment.Center).semantics { contentDescription = label }
-                    .clip(CircleShape).clickable(role = Role.Button) { onClick?.invoke() ?: Agent44.openChat(context) },
+                Modifier.size(56.dp).align(Alignment.Center).pressScale(interaction).semantics { contentDescription = label }
+                    .clip(CircleShape)
+                    .clickable(interaction, LocalIndication.current, role = Role.Button) { onClick?.invoke() ?: Agent44.openChat(context) },
                 shape = CircleShape, color = palette.brand, shadowElevation = 6.dp,
             ) {
-                Box(contentAlignment = Alignment.Center) { HorizonEyes(palette.onBrand, 28.dp) }
+                Box(contentAlignment = Alignment.Center) { HorizonEyes(palette.onBrand, 28.dp, blinks = Motion.LAUNCHER_BLINKS) }
             }
             // Grows with the count and the font size; the button's label carries the count for TalkBack.
-            UnreadBadge(unread, Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp).clearAndSetSemantics {}, size = 20.dp, ring = Color.White)
+            // Pops in from 0.6 on the settle spring when it appears (M13).
+            UnreadBadge(
+                unread, Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp).clearAndSetSemantics {}.enter(EnterKind.BADGE),
+                size = 20.dp, ring = Color.White,
+            )
         }
     }
 }

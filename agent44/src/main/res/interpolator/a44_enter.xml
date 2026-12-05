@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Motion contract "enter": cubic-bezier(0.33, 1, 0.68, 1) (docs/sdk/motion.md in agent44-nextjs). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.33" android:controlY1="1" android:controlX2="0.68" android:controlY2="1" />

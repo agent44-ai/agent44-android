@@ -34,7 +34,7 @@ and the SDK in your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.agent44-ai:agent44-android:v0.7.1")
+    implementation("com.github.agent44-ai:agent44-android:v0.8.0")
 }
 ```
 
@@ -471,6 +471,9 @@ Add `maven("https://jitpack.io")` to `dependencyResolutionManagement.repositorie
 **`identify` fails with 401**
 Your workspace enforces identity verification: pass a `signature` (or a sign-in `token`), or generate the secret first. See [Verify your users](#verify-your-users).
 
+**Compose UI tests time out waiting for idle on an SDK screen**
+The SDK's typing dots, the AI agent's eyes and loading placeholders animate while they're on screen. Set `Agent44Motion.animate = false` in your test setup to still them; screens then appear without moving, as with "Remove animations".
+
 ## Advanced: build your own screens
 
 `Agent44.client` is the headless client the screens use: `conversations` (settings, list, create, get with paging and `pollAfterMillis`, send with client ids, markRead, rate, upload), `outbox`, `help` (info, collections, articles, search, feedback, `ask` as a `Flow<AskEvent>`), `engagement` (changelog, posts, in-app messages, events, chat replies), `devices` and `users`. Its calls are main-safe suspend functions.
@@ -479,7 +482,7 @@ Your workspace enforces identity verification: pass a `signature` (or a sign-in 
 
 ## Not yet in this version
 
-Compared with [agent44 for Flutter](https://github.com/agent44-ai/agent44-flutter) 0.7.1, this version doesn't have these yet:
+Compared with [agent44 for Flutter](https://github.com/agent44-ai/agent44-flutter) 0.8.0, this version doesn't have these yet:
 
 - **Embedding:** the screens open in their own activity; there's no composable to put the messenger, help center or changelog inside your own layout (Flutter's `Agent44.embed`, iOS's `Agent44.embedded`).
 - **GIFs** in the chat show their first frame only, and **audio** messages open as a link.

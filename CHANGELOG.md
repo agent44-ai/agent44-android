@@ -1,3 +1,14 @@
+## 0.8.0
+
+### Added
+
+- Motion, on the same timings as every agent44 messenger (agent44's `docs/sdk/motion.md`, tokens in `ui/Motion.kt`): new messages rise in (yours from below and shown at 70% until sent, the team's and Ana's with a slight fade and scale, a burst 40 ms apart) and keep their place when the stored copy arrives, the typing dots now fade and lift in turn, Ana's eyes scan on a smoother curve, the typing row pops in, quick replies rise in one after another and dip when pressed, the Send button and launcher press and spring back, the launcher's eyes blink three times after it appears and its badges pop in, each tab's page rises in, pushed screens and the messenger's open and close use the contract's curves (and come from the left in right-to-left layouts), and first loads show placeholder rows after 300 ms instead of a spinner. With "Remove animations" nothing moves or scales. `Agent44Motion.animate = false` stills it all for your UI tests.
+
+### Fixed
+
+- Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
+- Opening a chat from the messenger's home showed the home through it for a moment; the home now fades out before the chat fades in.
+
 # Changelog
 
 ## 0.7.1

@@ -65,7 +65,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -384,9 +383,8 @@ internal fun QuietButton(label: String, modifier: Modifier = Modifier, onClick: 
 
 @Composable
 internal fun LoadingView(modifier: Modifier = Modifier.fillMaxSize()) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = LocalPalette.current.brand, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
-    }
+    // Placeholder rows after 300 ms, pulsing, rather than a spinner (M12).
+    SkeletonList(modifier)
 }
 
 /** What went wrong, in words the user understands, with "Try again". */
