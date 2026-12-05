@@ -111,22 +111,6 @@ internal object Motion {
         val fresh = ids.drop(last + 1).filter { it !in known }
         return fresh.withIndex().associate { (i, id) -> id to minOf(i, MAX_STAGGER_STEPS) * MESSAGE_STAGGER }
     }
-}
-
-/**
- * Remembers which thread entries were on screen, so only those that arrive while it's open
- * animate (M4, M5). Read and written during composition: nothing observes it.
- */
-internal class EntranceTracker {
-    private var known: Set<String>? = null
-    private val delays = HashMap<String, Int>()
-
-    /** The entrance delay of each entry still to play, given the thread's [keys] (oldest first). */
-    fun update(keys: List<String>): Map<String, Int> {
-        delays.putAll(Motion.entrances(keys, known))
-        known = (known ?: emptySet()) + keys
-        return delays
-    }
 
     /**
      * A typing dot at [millis] into its 1.2 s loop: opacity 0.35 to 1 and back, lifted up to
@@ -144,6 +128,22 @@ internal class EntranceTracker {
         t < 0.95f -> 1f - 0.9f * ((t - 0.92f) / 0.03f)
         t < 0.98f -> 0.1f + 0.9f * ((t - 0.95f) / 0.03f)
         else -> 1f
+    }
+}
+
+/**
+ * Remembers which thread entries were on screen, so only those that arrive while it's open
+ * animate (M4, M5). Read and written during composition: nothing observes it.
+ */
+internal class EntranceTracker {
+    private var known: Set<String>? = null
+    private val delays = HashMap<String, Int>()
+
+    /** The entrance delay of each entry still to play, given the thread's [keys] (oldest first). */
+    fun update(keys: List<String>): Map<String, Int> {
+        delays.putAll(Motion.entrances(keys, known))
+        known = (known ?: emptySet()) + keys
+        return delays
     }
 }
 
