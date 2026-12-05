@@ -34,7 +34,7 @@ and the SDK in your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.agent44-ai:agent44-android:v0.7.0")
+    implementation("com.github.agent44-ai:agent44-android:v0.7.1")
 }
 ```
 
@@ -479,7 +479,7 @@ Your workspace enforces identity verification: pass a `signature` (or a sign-in 
 
 ## Not yet in this version
 
-Compared with [agent44 for Flutter](https://github.com/agent44-ai/agent44-flutter) 0.7.0, this version doesn't have these yet:
+Compared with [agent44 for Flutter](https://github.com/agent44-ai/agent44-flutter) 0.7.1, this version doesn't have these yet:
 
 - **Embedding:** the screens open in their own activity; there's no composable to put the messenger, help center or changelog inside your own layout (Flutter's `Agent44.embed`, iOS's `Agent44.embedded`).
 - **GIFs** in the chat show their first frame only, and **audio** messages open as a link.
