@@ -5,7 +5,7 @@ plugins {
 }
 
 /** The SDK's version: the User-Agent, the `sdk_version` attribute. Keep in step with CHANGELOG.md. */
-val sdkVersion = "0.7.0"
+val sdkVersion = "0.8.0"
 
 group = "com.github.agent44-ai"
 // JitPack builds from a tag and passes it as VERSION; local and CI builds use sdkVersion.
