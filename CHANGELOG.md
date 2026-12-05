@@ -34,7 +34,7 @@
 ### Fixed
 
 - Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
-- Opening a chat from the messenger's home showed the home through it for a moment; the chat is now opaque within 120 ms.
+- Opening a chat from the messenger's home showed the home through it for a moment; the home now fades out before the chat fades in.
 - Apps on Kotlin 2.2 can use the SDK. It was built as Kotlin 2.4 (and pulled in kotlin-stdlib 2.4 and kotlinx-serialization 1.13), so apps on Kotlin 2.2 failed to compile with "compiled with an incompatible version of Kotlin". It's now built with language and API version 2.2, asks for kotlin-stdlib 2.2.21, and uses kotlinx-serialization 1.9.0.
 
 ## 0.7.0

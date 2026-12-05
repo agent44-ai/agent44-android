@@ -25,6 +25,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -169,10 +170,14 @@ private fun Agent44Root(initial: Route, finish: () -> Unit) {
             transitionSpec = {
                 when {
                     reduced -> fadeIn(tween(Motion.MICRO)) togetherWith fadeOut(tween(Motion.MICRO))
-                    // The new screen is opaque within `micro`, so the one below doesn't show through it.
+                    // Screens are see-through over the backdrop, so the one below is gone before the new
+                    // one starts to show: no frame shows both screens' text.
                     navigator.lastWasPush ->
-                        (slideInHorizontally(tween(Motion.MEDIUM, easing = Motion.Enter)) { end * it / 3 } + fadeIn(tween(Motion.MICRO, easing = Motion.Enter))) togetherWith
-                            fadeOut(tween(Motion.MICRO, easing = Motion.Leave))
+                        (
+                            slideInHorizontally(tween(Motion.MEDIUM, easing = Motion.Enter)) { end * it / 3 } +
+                                fadeIn(tween(Motion.MICRO, delayMillis = PUSH_HANDOFF, easing = Motion.Enter))
+                            ) togetherWith
+                            fadeOut(tween(PUSH_HANDOFF, easing = LinearEasing))
                     else ->
                         fadeIn(tween(Motion.SHORT, easing = Motion.Enter)) togetherWith
                             (slideOutHorizontally(tween(Motion.EXIT, easing = Motion.Leave)) { end * it / 3 } + fadeOut(tween(Motion.EXIT, easing = Motion.Leave)))
@@ -232,3 +237,6 @@ internal object OpenConversations {
         if (n <= 0) open.remove(id) else open[id] = n
     }
 }
+
+/** How long a pushed-over screen takes to fade out before the new one fades in. */
+private const val PUSH_HANDOFF = 80
