@@ -169,9 +169,10 @@ private fun Agent44Root(initial: Route, finish: () -> Unit) {
             transitionSpec = {
                 when {
                     reduced -> fadeIn(tween(Motion.MICRO)) togetherWith fadeOut(tween(Motion.MICRO))
+                    // The new screen is opaque within `micro`, so the one below doesn't show through it.
                     navigator.lastWasPush ->
-                        (slideInHorizontally(tween(Motion.MEDIUM, easing = Motion.Enter)) { end * it / 3 } + fadeIn(tween(Motion.MEDIUM, easing = Motion.Enter))) togetherWith
-                            fadeOut(tween(Motion.SHORT, easing = Motion.Leave))
+                        (slideInHorizontally(tween(Motion.MEDIUM, easing = Motion.Enter)) { end * it / 3 } + fadeIn(tween(Motion.MICRO, easing = Motion.Enter))) togetherWith
+                            fadeOut(tween(Motion.MICRO, easing = Motion.Leave))
                     else ->
                         fadeIn(tween(Motion.SHORT, easing = Motion.Enter)) togetherWith
                             (slideOutHorizontally(tween(Motion.EXIT, easing = Motion.Leave)) { end * it / 3 } + fadeOut(tween(Motion.EXIT, easing = Motion.Leave)))
