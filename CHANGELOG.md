@@ -1,10 +1,24 @@
-# Changelog
-
 ## 0.8.0
 
 ### Added
 
 - Motion, on the same timings as every agent44 messenger (agent44's `docs/sdk/motion.md`, tokens in `ui/Motion.kt`): new messages rise in (yours from below and shown at 70% until sent, the team's and Ana's with a slight fade and scale, a burst 40 ms apart) and keep their place when the stored copy arrives, the typing dots now fade and lift in turn, Ana's eyes scan on a smoother curve, the typing row pops in, quick replies rise in one after another and dip when pressed, the Send button and launcher press and spring back, the launcher's eyes blink three times after it appears and its badges pop in, each tab's page rises in, pushed screens and the messenger's open and close use the contract's curves (and come from the left in right-to-left layouts), and first loads show placeholder rows after 300 ms instead of a spinner. With "Remove animations" nothing moves or scales. `Agent44Motion.animate = false` stills it all for your UI tests.
+
+### Fixed
+
+- Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
+- Opening a chat from the messenger's home showed the home through it for a moment; the home now fades out before the chat fades in.
+
+# Changelog
+
+## 0.7.1
+
+### Release
+
+- Releases are tagged `vX.Y.Z` only (no plain `X.Y.Z` tag any more): the JitPack version is `v0.7.1`.
+
+### Added
+
 - Every request names the SDK, its version and the OS in `X-A44-SDK` (`android`), `X-A44-SDK-Version` and `X-A44-Platform` (`android`), the same three headers every agent44 SDK sends. agent44 shows them as the app's "SDK versions in use" and stores them on the contact (`sdk`, `sdk_version`, `platform`).
 - Sign-in tokens: `Agent44User.token` proves the user with the workspace's sign-in provider (Firebase Auth, Supabase Auth, OpenID Connect), sent as `X-A44-User-Token` and `user_token` in `/v1/identify`; either it or `signature` is enough. `Agent44.updateUserToken` replaces it when the provider refreshes it. `configure`'s `onTokenExpired` is asked for a fresh token when agent44 answers 401 `identity_token_expired`: requests refused at the same time share one call, and each is sent again once (a message keeps its `client_id`). The token is kept with the signature (`agent44_secure.xml` with the secure storage).
 - Confirm cards: the AI agent can ask the user to confirm an action it would take for them (cancel a subscription, change a booking). `ConfirmContent` draws as a card with Confirm and Cancel, then how it went (`a44_confirm_*` strings); nothing happens until the user taps. `ConversationsApi.confirm` answers one (`confirmRefusal` reads the card back from a 409), and `ConversationsApi.capabilities` declares `confirm_card`, which `Agent44.configure` sets for the SDK's own chat. Needs agent44 with AI actions.
@@ -33,8 +47,6 @@
 
 ### Fixed
 
-- Tapping a quick reply greyed out every chip; now the tapped one stays and the others fade out.
-- Opening a chat from the messenger's home showed the home through it for a moment; the home now fades out before the chat fades in.
 - Apps on Kotlin 2.2 can use the SDK. It was built as Kotlin 2.4 (and pulled in kotlin-stdlib 2.4 and kotlinx-serialization 1.13), so apps on Kotlin 2.2 failed to compile with "compiled with an incompatible version of Kotlin". It's now built with language and API version 2.2, asks for kotlin-stdlib 2.2.21, and uses kotlinx-serialization 1.9.0.
 
 ## 0.7.0
