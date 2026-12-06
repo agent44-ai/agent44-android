@@ -1,10 +1,5 @@
 package ai.agent44.ui
 
-import android.app.Activity
-import android.content.Context
-import android.content.Intent
-import android.os.Build
-import android.os.Bundle
 import ai.agent44.Agent44
 import ai.agent44.Agent44Client
 import ai.agent44.R
@@ -19,6 +14,11 @@ import ai.agent44.ui.help.SearchScreen
 import ai.agent44.ui.messenger.ConversationListScreen
 import ai.agent44.ui.messenger.ConversationScreen
 import ai.agent44.ui.messenger.MessengerScreen
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -32,14 +32,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -47,6 +46,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.core.view.WindowCompat
 import java.lang.ref.WeakReference
 
 /**
@@ -136,6 +139,20 @@ internal fun Agent44Frame(
     val settings by Agent44.settings.collectAsState()
     LaunchedEffect(client) { if (client != null && settings == null) Agent44.loadSettings() }
     SdkTheme(Agent44.theme, settings?.brandColor) {
+        // The status and navigation bar icons follow the screens' own light or dark look: set once
+        // at onCreate they stayed dark when the device switched to dark mode with a screen up
+        // (uiMode is a config change the activity handles itself), or when the app forces a look.
+        if (background) {
+            val dark = LocalPalette.current.dark
+            val view = LocalView.current
+            SideEffect {
+                val window = (context as? Activity)?.window ?: return@SideEffect
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
         Box(if (background) Modifier.fillMaxSize() else Modifier) {
             // Every screen sits on the brand backdrop, which stays put as screens change.
             if (background) BrandBackdrop(Modifier.matchParentSize())

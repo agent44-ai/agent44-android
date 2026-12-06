@@ -13,26 +13,28 @@ import ai.agent44.model.MessageAuthor
 import ai.agent44.model.MessengerSettings
 import ai.agent44.model.PickerContent
 import ai.agent44.model.TextContent
-import ai.agent44.ui.GreetingText
-import ai.agent44.ui.HorizonAvatar
 import ai.agent44.ui.Avatar
 import ai.agent44.ui.CloseButton
 import ai.agent44.ui.ContentColumn
+import ai.agent44.ui.EnterKind
+import ai.agent44.ui.EntranceTracker
 import ai.agent44.ui.ErrorView
 import ai.agent44.ui.GlyphIcon
 import ai.agent44.ui.Glyphs
-import ai.agent44.ui.EnterKind
-import ai.agent44.ui.EntranceTracker
+import ai.agent44.ui.GreetingText
+import ai.agent44.ui.HorizonAvatar
+import ai.agent44.ui.ListColumn
 import ai.agent44.ui.LoadingView
-import ai.agent44.ui.Motion
-import ai.agent44.ui.enter
-import ai.agent44.ui.loopProgress
 import ai.agent44.ui.LocalPalette
 import ai.agent44.ui.LocalScope
+import ai.agent44.ui.Motion
+import ai.agent44.ui.OnlinePill
 import ai.agent44.ui.Pill
 import ai.agent44.ui.RemoteImage
 import ai.agent44.ui.RoundButton
+import ai.agent44.ui.enter
 import ai.agent44.ui.localBitmap
+import ai.agent44.ui.loopProgress
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -44,13 +46,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,8 +75,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalView
-import ai.agent44.ui.OnlinePill
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -83,12 +86,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -101,9 +109,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -124,21 +129,34 @@ internal fun ChatHeader(settings: MessengerSettings?, onHistory: () -> Unit, onS
         else -> settings.expectedReply.ifEmpty { null }
     }
     val online = settings != null && (settings.teamOnline || settings.aiAgentName != null)
+    // A phone sideways with the keyboard up has room for the messages and the message box only:
+    // the header steps aside until the keyboard closes.
+    if (keyboardCrowded()) return
+    // Like Flutter's chat: the buttons in a row, then the team card on its own row, so the name and
+    // reply time get the full width on a phone.
     ContentColumn {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            scope.closeAction()?.let { CloseButton(back = scope.canGoBack(), onClick = it) }
-            Spacer(Modifier.width(8.dp))
-            Surface(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = palette.card, border = BorderStroke(1.dp, palette.border)) {
-                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                scope.closeAction()?.let { CloseButton(back = scope.canGoBack(), onClick = it) }
+                Spacer(Modifier.weight(1f))
+                if (onSearchHelp != null) {
+                    RoundButton(Glyphs.search, scope.strings.get(R.string.a44_search_help_tooltip), onSearchHelp)
+                    Spacer(Modifier.width(8.dp))
+                }
+                RoundButton(Glyphs.list, scope.strings.get(R.string.a44_history), onHistory)
+            }
+            Spacer(Modifier.height(10.dp))
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = palette.card, border = BorderStroke(1.dp, palette.border)) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (!settings?.logoUrl.isNullOrEmpty()) {
-                        RemoteImage(settings.logoUrl, null, Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)), ContentScale.Crop, 144)
+                        RemoteImage(settings.logoUrl, null, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)), ContentScale.Crop, 160)
                     } else {
-                        Avatar(settings?.team?.firstOrNull()?.avatarUrl, name, 36.dp)
+                        Avatar(settings?.team?.firstOrNull()?.avatarUrl, name, 40.dp)
                     }
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            name, color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            name, color = palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.semantics { heading() },
                         )
                         if (status != null) Text(status, color = palette.muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -149,15 +167,20 @@ internal fun ChatHeader(settings: MessengerSettings?, onHistory: () -> Unit, onS
                     }
                 }
             }
-            if (onSearchHelp != null) {
-                Spacer(Modifier.width(8.dp))
-                RoundButton(Glyphs.search, scope.strings.get(R.string.a44_search_help_tooltip), onSearchHelp)
-            }
-            Spacer(Modifier.width(8.dp))
-            RoundButton(Glyphs.list, scope.strings.get(R.string.a44_history), onHistory)
         }
     }
 }
+
+/**
+ * Whether the keyboard leaves too little room for a screen's header: it's up and the window is
+ * short (a phone sideways). The chat and Ask AI then drop their header so the message box fits.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun keyboardCrowded(): Boolean = WindowInsets.isImeVisible && LocalConfiguration.current.screenHeightDp < 500
+
+/** At the sides of the thread: the message box's own, so bubbles line up with it. */
+private val ThreadGutter = 12.dp
 
 @Composable
 internal fun ThreadView(
@@ -196,14 +219,14 @@ internal fun ThreadView(
     // Reversed: index 0 is the newest, at the bottom.
     val reversed = entries.asReversed()
     val lastUser = entries.indexOfLast { it.isFromUser && it.outgoing == null }
-    LazyColumn(modifier.fillMaxWidth(), state = listState, reverseLayout = true, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
-        if (conversation?.ratingRequested == true) item(key = "rating") { ContentColumn { RatingCard(conversation.id) } }
-        if (closed) item(key = "closed") { ContentColumn { Note(scope.strings.get(R.string.a44_closed_conversation)) } }
-        if (answerError != null) item(key = "answer-error") { ContentColumn { Note(answerError, palette.danger) } }
-        if (typing != null) item(key = "typing") { ContentColumn { TypingRow(typing.name, typing.isAgent, if (typing.isAgent) settings?.team?.firstOrNull()?.avatarUrl ?: settings?.logoUrl else null) } }
+    LazyColumn(modifier.fillMaxWidth(), state = listState, reverseLayout = true, contentPadding = PaddingValues(horizontal = ThreadGutter, vertical = 12.dp)) {
+        if (conversation?.ratingRequested == true) item(key = "rating") { ListColumn(ThreadGutter) { RatingCard(conversation.id) } }
+        if (closed) item(key = "closed") { ListColumn(ThreadGutter) { Note(scope.strings.get(R.string.a44_closed_conversation)) } }
+        if (answerError != null) item(key = "answer-error") { ListColumn(ThreadGutter) { Note(answerError, palette.danger) } }
+        if (typing != null) item(key = "typing") { ListColumn(ThreadGutter) { TypingRow(typing.name, typing.isAgent, if (typing.isAgent) settings?.team?.firstOrNull()?.avatarUrl ?: settings?.logoUrl else null) } }
         if (waitingForTeam) {
             item(key = "first-reply") {
-                ContentColumn { Note(settings?.expectedReply?.ifEmpty { null } ?: scope.strings.get(R.string.a44_first_reply_note), icon = Glyphs.clock) }
+                ListColumn(ThreadGutter) { Note(settings?.expectedReply?.ifEmpty { null } ?: scope.strings.get(R.string.a44_first_reply_note), icon = Glyphs.clock) }
             }
         }
         reversed.forEachIndexed { ri, entry ->
@@ -214,7 +237,7 @@ internal fun ThreadView(
             val lastOfGroup = next == null || !next.sameSpeaker(entry)
             val newDay = previous == null || scope.strings.dayLabel(previous.createdAt) != scope.strings.dayLabel(entry.createdAt)
             item(key = entry.key) {
-                ContentColumn {
+                ListColumn(ThreadGutter) {
                     val delay = entering[entry.key]
                     Column(
                         Modifier.enter(
@@ -231,7 +254,7 @@ internal fun ThreadView(
                 }
             }
         }
-        if (showIntro) item(key = "intro") { ContentColumn { Intro(settings) } }
+        if (showIntro) item(key = "intro") { ListColumn(ThreadGutter) { Intro(settings) } }
         if (hasOlder || loadingOlder || olderError != null) {
             item(key = "older") {
                 Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
@@ -366,7 +389,8 @@ private fun Bubble(
                     }
                 }
             }
-            Column(Modifier.widthIn(max = 320.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
+            // Cards to swipe through have the whole column; everything else is a bubble's width.
+            Column(if (content is CarouselContent) Modifier else Modifier.widthIn(max = 320.dp), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
                 if (hasBubbleText || entry.attachments.isNotEmpty()) {
                     Surface(
                         shape = shape,
@@ -640,8 +664,8 @@ private fun RichContent(entry: ChatEntry, content: ai.agent44.model.MessageConte
             }
         }
         is CarouselContent -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (content.text.isNotBlank()) TeamCard { Text(content.text, color = palette.text, fontSize = 15.sp) }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.widthIn(max = 320.dp)) {
+            if (content.text.isNotBlank()) Box(Modifier.widthIn(max = 320.dp)) { TeamCard { Text(content.text, color = palette.text, fontSize = 15.sp) } }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(content.targets) { target ->
                     Surface(Modifier.width(240.dp), shape = RoundedCornerShape(16.dp), color = palette.card, border = BorderStroke(1.dp, palette.border)) {
                         Column {
