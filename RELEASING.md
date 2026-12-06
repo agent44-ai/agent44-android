@@ -12,7 +12,7 @@ Merge pull requests to `main`. When users will notice a change, add a line under
 
 ## Cutting a release
 
-1. Open a PR that bumps the version in `sdkVersion` in `agent44/build.gradle.kts` (all four SDKs share one version number), and moves `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z`.
+1. Open a PR that bumps the version in `sdkVersion` in `agent44/build.gradle.kts` (each SDK has its own version number: it doesn't have to match the other SDKs'), and moves `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z`.
 2. Merge it.
 3. Tag the merge commit on `main` and push the tag:
 
