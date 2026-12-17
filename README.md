@@ -354,6 +354,23 @@ Agent44Screen(Route.HelpCenter(), Modifier.fillMaxSize()) // in a tab of your ap
 
 ---
 
+### Actions Ana asks the user to confirm
+
+When a workspace lets Ana, the AI agent, take an action for a signed-in user (an AI data lookup marked "Changes something", such as cancelling a subscription), she never runs it by herself. She sends a confirm card in the chat, and the action runs only when the user taps Confirm. Typing "yes" never counts. The SDK's chat draws these cards for you and says it can, so there's nothing to do. Ana only offers actions to users proven by identity verification.
+
+If you draw your own chat, declare the capability and answer the card yourself:
+
+```kotlin
+Agent44.client.conversations.capabilities += "confirm_card"
+val card = Agent44.client.conversations.confirm(conversationId, messageId, confirm = true)
+```
+
+A 409 means the card was already answered, expired, or a teammate took over; `ConversationsApi.confirmRefusal(error)` gives you the card as it now stands.
+
+### Start a chat from an in-app message
+
+An in-app message's button (a modal, a banner or What's New) can be set to **Start a chat** in Engagement. Tapping it opens the chat on a new conversation, where Ana answers first while she's on for chat. The SDK handles it; there's nothing to set up.
+
 ## Update prompts and What's New
 
 By default, `configure` checks for this launch's in-app message as soon as an activity is on screen and shows the most important one: a **force update** (full screen, can't be dismissed, with "Contact support" for people who can't update), a **recommended update**, **What's New** after an update, an announcement (**modal**, **sheet** or **banner**) or a **chat** message from a teammate. The check runs once per launch, and again when the app comes back if it didn't finish (offline).
