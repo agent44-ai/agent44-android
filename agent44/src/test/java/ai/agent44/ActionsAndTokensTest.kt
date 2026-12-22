@@ -121,6 +121,29 @@ class ActionsAndTokensTest {
         assertEquals("fresh", client.identity.userToken)
     }
 
+    @Test fun theLaunchPingRecoversFromAnExpiredStoredToken() = runBlocking {
+        // The server reads identify's body before the header, so a stale token left in the body
+        // would refuse the retry too.
+        var signedIn = false
+        answer { r, body ->
+            when {
+                r.path != "/v1/identify" -> ok()
+                !signedIn -> { signedIn = true; ok() }
+                else -> if ((str(body["user_token"]) ?: r.getHeader("X-A44-User-Token")) == "fresh") ok() else expired()
+            }
+        }
+        val client = testClient(server, this)
+        client.identify(Agent44User("u1", token = "old"))
+        var asked = 0
+        client.onTokenExpired = { asked++; "fresh" }
+        client.ping()
+        assertEquals(1, asked)
+        val pings = called("POST", "/v1/identify").drop(1)
+        assertEquals(2, pings.size)
+        pings.forEach { assertFalse("the stored token travels in the header only", bodyOf(it).containsKey("user_token")) }
+        assertEquals("fresh", pings.last().getHeader("X-A44-User-Token"))
+    }
+
     @Test fun concurrentRefusalsShareOneRefreshAndASecondRefusalIsFinal() = runBlocking {
         answer { r, _ -> if (r.path == "/v1/conversations") expired() else ok() }
         val client = testClient(server, this)

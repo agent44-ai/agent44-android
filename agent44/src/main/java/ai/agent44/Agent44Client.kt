@@ -281,7 +281,10 @@ class Agent44Client private constructor(
             put("anonymous_id", identity.anonymousId)
             if (userId != null) put("external_user_id", userId)
             if (userHash != null) put("user_hash", userHash)
-            if (userId != null && userToken != null) put("user_token", userToken)
+            // Only for a sign-in not kept yet: the stored token goes in the X-A44-User-Token
+            // header, which a retry after an expired token rebuilds with the fresh one. In the
+            // body (encoded once, and read first by the server) it would stay the expired one.
+            if (user != null && userId != null && userToken != null) put("user_token", userToken)
             putAll(profile)
             put("attributes", (if (includeDevice) device.toAttributes() else emptyMap()) + attributes)
         }
