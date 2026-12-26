@@ -304,6 +304,12 @@ An unknown or turned-off workflow throws an `Agent44Exception` with `statusCode`
 
 Messages a workflow sends are drawn with an initials tile, never the AI agent's eyes or its AI label (`Message.senderKind` is `SenderKind.WORKFLOW`); the AI agent's own messages are `SenderKind.AI_AGENT`.
 
+A workflow's Email question (a field whose `format` is `email`, `FieldContent.isEmail`) opens the email keyboard with autofill and checks the address before sending it. The address is saved on the user's profile, and agent44 emails it a link to confirm it.
+
+### Reach users after they've left
+
+When a conversation waits on your team and agent44 has no email address for the user, the chat shows a "Get the reply by email" card at the end of the conversation (`Conversation.askEmail`). The address the user leaves is saved with `client.conversations.saveEmail(conversationId, email)`, agent44 emails it a link to confirm it, and your team's reply reaches them by email too. "No thanks" hides the card in that conversation until the app restarts. Turn it off in agent44's Settings › Inbox › Email for chat visitors.
+
 ### Show your team useful details about the user
 
 ```kotlin
@@ -444,7 +450,7 @@ The SDK doesn't read the advertising id, location, contacts or the camera, sends
 
 **Only when your app provides it:** your user id, signature and sign-in token, the profile you pass to `identify`, attributes, segments and timeline events, and the push token (with whether notifications are on, the app version and the language).
 
-**What the user types or attaches:** chat messages, answers to pickers and fields, replies to in-app chat messages, attachments they pick (photos from the system photo picker and files from the file picker, sent as they are, up to 10 MB each), conversation ratings and comments, help searches and Ask AI questions.
+**What the user types or attaches:** chat messages, answers to pickers and fields, replies to in-app chat messages, attachments they pick (photos from the system photo picker and files from the file picker, sent as they are, up to 10 MB each), conversation ratings and comments, help searches and Ask AI questions, and an email address if they leave one on the chat's "Get the reply by email" card.
 
 **Stored on the device** (SharedPreferences `agent44.xml`, and `agent44_secure.xml` with the secure storage): the anonymous id, the user id, signature and sign-in token until `logout()`, the app version of the last launch, the push token and who it was registered for, the ids of in-app messages seen or tapped, and messages not yet sent (their text and the ids of files already uploaded).
 

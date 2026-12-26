@@ -81,6 +81,21 @@
     <string name="a44_search_help_tooltip">Search help</string>
     <!-- A field's button. -->
     <string name="a44_submit">Send</string>
+    <string name="a44_email_capture_title">Get the reply by email</string>
+    <string name="a44_email_capture_body">We\'ll answer here, and email you too in case you\'ve left.</string>
+    <!-- The email field's label, for screen readers. -->
+    <string name="a44_email_capture_label">Your email</string>
+    <!-- The email field's placeholder, here and on a workflow's Email question. -->
+    <string name="a44_email_capture_hint">you@example.com</string>
+    <string name="a44_email_capture_save">Save</string>
+    <!-- The card's close button, for screen readers. -->
+    <string name="a44_email_capture_dismiss">No thanks</string>
+    <!-- Shown under an email field when the address isn't one. -->
+    <string name="a44_email_capture_invalid">That doesn\'t look like an email address.</string>
+    <!-- Shown once the address is saved; %1$s is the address. -->
+    <string name="a44_email_capture_saved">We\'ll email replies to %1$s. Check your inbox to confirm it\'s yours.</string>
+    <!-- Shown once saved when the address is already confirmed; %1$s is the address. -->
+    <string name="a44_email_capture_saved_confirmed">We\'ll email replies to %1$s too.</string>
     <string name="a44_first_reply_note">We\'ll get back to you here as soon as we can.</string>
     <!-- The pill next to the AI agent's name. -->
     <string name="a44_ai_label">AI</string>

@@ -1,3 +1,10 @@
+## Unreleased
+
+### Added
+
+- **Get the reply by email.** When a conversation waits on your team and agent44 has no email address for the user, the chat shows a card asking for one, so the team's reply reaches them after they've left (`Conversation.askEmail`, set by agent44; turned off in Settings › Inbox › Email for chat visitors). The address is saved with the new `ConversationsApi.saveEmail`, which returns a `SavedEmail`, and agent44 emails it a link to confirm it. "No thanks" hides the card in that conversation until the app restarts. New strings: `a44_email_capture_title`, `a44_email_capture_body`, `a44_email_capture_label`, `a44_email_capture_hint`, `a44_email_capture_save`, `a44_email_capture_dismiss`, `a44_email_capture_invalid`, `a44_email_capture_saved`, `a44_email_capture_saved_confirmed`.
+- **Workflow Email questions.** A field with `format: "email"` (`FieldContent.format`, `isEmail`) opens the email keyboard with autofill, checks the address before sending it, and shows `a44_email_capture_hint` when it has no placeholder of its own.
+
 ## 1.0.1
 
 ### Fixed
