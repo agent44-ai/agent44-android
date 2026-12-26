@@ -57,6 +57,11 @@ data class Conversation(
     val ratingRequested: Boolean,
     /** Who is writing a reply right now, as of the last load. */
     val typing: ConversationTyping? = null,
+    /**
+     * agent44 asks the user for an email address here: the conversation waits on the team and
+     * agent44 has none for them. Draw the "Get the reply by email" card while it's true.
+     */
+    val askEmail: Boolean = false,
 ) {
     val isClosed: Boolean get() = status == ConversationStatus.CLOSED
 
@@ -77,6 +82,7 @@ data class Conversation(
                 rating = integer(json["rating"]),
                 ratingRequested = boolean(json["rating_requested"]),
                 typing = ConversationTyping.fromJson(json["typing"]),
+                askEmail = boolean(json["ask_email"]),
             )
         }
     }
@@ -208,5 +214,17 @@ data class ConversationThread(
             val conversation = obj(json["conversation"])?.let(Conversation::fromJson) ?: return null
             return ConversationThread(conversation, list(json["messages"], Message::fromJson), boolean(json["has_more"]), pollAfterMillis)
         }
+    }
+}
+
+/** An email address saved for the user from the chat ([ai.agent44.api.ConversationsApi.saveEmail]). */
+data class SavedEmail(
+    val email: String,
+    /** The user already confirmed it; false until they open the link agent44 emails them. */
+    val confirmed: Boolean,
+) {
+    companion object {
+        fun fromJson(json: JsonObject?, fallback: String): SavedEmail =
+            SavedEmail(str(json?.get("email")) ?: fallback, boolean(json?.get("confirmed")))
     }
 }

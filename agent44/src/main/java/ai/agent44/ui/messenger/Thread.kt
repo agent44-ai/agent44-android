@@ -95,6 +95,13 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import ai.agent44.messenger.EmailCapture
+import ai.agent44.model.Conversation
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
@@ -220,6 +227,7 @@ internal fun ThreadView(
     val reversed = entries.asReversed()
     val lastUser = entries.indexOfLast { it.isFromUser && it.outgoing == null }
     LazyColumn(modifier.fillMaxWidth(), state = listState, reverseLayout = true, contentPadding = PaddingValues(horizontal = ThreadGutter, vertical = 12.dp)) {
+        if (EmailCapture.showsCard(conversation)) item(key = "email") { ListColumn(ThreadGutter) { EmailCard(conversation!!) } }
         if (conversation?.ratingRequested == true) item(key = "rating") { ListColumn(ThreadGutter) { RatingCard(conversation.id) } }
         if (closed) item(key = "closed") { ListColumn(ThreadGutter) { Note(scope.strings.get(R.string.a44_closed_conversation)) } }
         if (answerError != null) item(key = "answer-error") { ListColumn(ThreadGutter) { Note(answerError, palette.danger) } }
@@ -651,14 +659,23 @@ private fun RichContent(entry: ChatEntry, content: ai.agent44.model.MessageConte
                     }
                 } else {
                     var value by rememberSaveable(entry.id) { mutableStateOf("") }
+                    var invalid by rememberSaveable(entry.id) { mutableStateOf(false) }
+                    val placeholder = content.explain.ifBlank { if (content.isEmail) scope.strings.get(R.string.a44_email_capture_hint) else "" }
                     OutlinedTextField(
-                        value = value, onValueChange = { value = it }, singleLine = true, enabled = !busy,
-                        placeholder = { Text(content.explain, color = palette.muted) },
+                        value = value, onValueChange = { value = it; invalid = false }, singleLine = true, enabled = !busy,
+                        placeholder = { Text(placeholder, color = palette.muted) },
+                        isError = invalid,
+                        keyboardOptions = if (content.isEmail) EMAIL_KEYBOARD else KeyboardOptions.Default,
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = palette.brand, unfocusedBorderColor = palette.border),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().then(if (content.isEmail) Modifier.semantics { contentType = ContentType.EmailAddress } else Modifier),
                     )
+                    if (invalid) Text(scope.strings.get(R.string.a44_email_capture_invalid), color = palette.danger, fontSize = 13.sp)
                     ai.agent44.ui.StrongButton(scope.strings.get(R.string.a44_submit), icon = null, enabled = value.isNotBlank() && !busy) {
-                        handlers.onSubmitField(entry, content, value.trim())
+                        if (content.isEmail && !EmailCapture.looksLikeEmail(value)) {
+                            invalid = true
+                        } else {
+                            handlers.onSubmitField(entry, content, value.trim())
+                        }
                     }
                 }
             }
@@ -740,6 +757,84 @@ private fun TypingRow(name: String, isAgent: Boolean, avatarUrl: String?) {
 }
 
 /** "How did we do?": 1–5 stars and an optional comment, for a closed conversation. */
+private val EMAIL_KEYBOARD = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Email)
+
+/** "Get the reply by email": asks for an address while agent44 has none, then says where replies go. */
+@Composable
+private fun EmailCard(conversation: Conversation) {
+    val palette = LocalPalette.current
+    val scope = LocalScope.current
+    val coroutines = rememberCoroutineScope()
+    val id = conversation.id
+    var saved by remember(id) { mutableStateOf(EmailCapture.saved(id)) }
+    var email by rememberSaveable(id) { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var dismissed by remember(id) { mutableStateOf(false) }
+    if (dismissed) return
+    val done = saved
+    if (done != null) {
+        val line = scope.strings.get(if (done.confirmed) R.string.a44_email_capture_saved_confirmed else R.string.a44_email_capture_saved, done.email)
+        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Note(line, icon = Glyphs.mail) }
+        return
+    }
+    val invalid = scope.strings.get(R.string.a44_email_capture_invalid)
+    fun save() {
+        if (sending) return
+        if (!EmailCapture.looksLikeEmail(email)) {
+            error = invalid
+            return
+        }
+        coroutines.launch {
+            sending = true
+            error = null
+            try {
+                val result = scope.client.conversations.saveEmail(id, email)
+                EmailCapture.remember(id, result)
+                saved = result
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = if ((e as? ai.agent44.core.Agent44Exception)?.statusCode == 422) invalid else scope.describe(e)
+            } finally {
+                sending = false
+            }
+        }
+    }
+    Surface(Modifier.fillMaxWidth().padding(vertical = 10.dp), shape = RoundedCornerShape(16.dp), color = palette.card, border = BorderStroke(1.dp, palette.border)) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    scope.strings.get(R.string.a44_email_capture_title), color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f).padding(top = 8.dp).semantics { heading() },
+                )
+                val dismissLabel = scope.strings.get(R.string.a44_email_capture_dismiss)
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape)
+                        .clickable(role = Role.Button) { EmailCapture.dismiss(id); dismissed = true }
+                        .semantics { contentDescription = dismissLabel },
+                    contentAlignment = Alignment.Center,
+                ) { GlyphIcon(Glyphs.close, 18.dp, palette.muted) }
+            }
+            Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(scope.strings.get(R.string.a44_email_capture_body), color = palette.muted, fontSize = 14.sp)
+                val label = scope.strings.get(R.string.a44_email_capture_label)
+                OutlinedTextField(
+                    value = email, onValueChange = { email = it; error = null }, singleLine = true, enabled = !sending,
+                    placeholder = { Text(scope.strings.get(R.string.a44_email_capture_hint), color = palette.muted) },
+                    isError = error != null,
+                    keyboardOptions = EMAIL_KEYBOARD.copy(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { save() }),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = palette.brand, unfocusedBorderColor = palette.border),
+                    modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.EmailAddress; contentDescription = label },
+                )
+                error?.let { Text(it, color = palette.danger, fontSize = 13.sp, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                ai.agent44.ui.StrongButton(scope.strings.get(R.string.a44_email_capture_save), icon = null, enabled = email.isNotBlank() && !sending) { save() }
+            }
+        }
+    }
+}
+
 @Composable
 private fun RatingCard(conversationId: String) {
     val palette = LocalPalette.current

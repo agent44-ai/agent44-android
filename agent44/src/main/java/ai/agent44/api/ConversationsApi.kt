@@ -9,6 +9,7 @@ import ai.agent44.model.Conversation
 import ai.agent44.model.ConversationThread
 import ai.agent44.model.Message
 import ai.agent44.model.MessengerSettings
+import ai.agent44.model.SavedEmail
 import ai.agent44.model.StarterAnswer
 import ai.agent44.model.UploadedAttachment
 import kotlinx.serialization.json.JsonObject
@@ -142,6 +143,21 @@ class ConversationsApi internal constructor(
                 if (!comment.isNullOrBlank()) put("comment", comment.trim())
             },
         )
+    }
+
+    /**
+     * Saves an email address for the user from the chat, so the team's reply reaches them by
+     * email after they've left ([Conversation.askEmail]). agent44 emails it a link to confirm it.
+     * Never retried.
+     *
+     * Throws [Agent44Exception]: 422 when agent44 doesn't take the address, 409 before the user's
+     * first message, 404 for a conversation that isn't theirs, 429 when sent too often.
+     */
+    suspend fun saveEmail(conversationId: String, email: String): SavedEmail {
+        val trimmed = email.trim()
+        require(trimmed.isNotEmpty()) { "email must not be blank" }
+        val json = http.postJson("/v1/conversations/${enc(conversationId)}/email", body = mapOf("email" to trimmed))
+        return SavedEmail.fromJson(json, trimmed)
     }
 
     /**
