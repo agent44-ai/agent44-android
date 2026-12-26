@@ -156,18 +156,23 @@ data class FieldContent(
     /** The answer already given, if any. */
     val value: String? = null,
     val required: Boolean = false,
+    /** `email` for a workflow's Email question; null for plain text. */
+    val format: String? = null,
 ) : MessageContent() {
+    /** A workflow's Email question: the email keyboard, and the answer is checked before sending. */
+    val isEmail: Boolean get() = format == "email"
     override val type get() = "field"
     override val summary get() = text
     override fun toJson(): Map<String, Any?> = buildMap {
         put("type", type); put("id", id); put("text", text); put("explain", explain); put("required", required)
         if (value != null) put("value", value)
+        if (format != null) put("format", format)
     }
 
     companion object {
         fun fromJson(json: JsonObject): FieldContent? {
             val id = str(json["id"]) ?: return null
-            return FieldContent(id, strOr(json["text"], ""), strOr(json["explain"], ""), str(json["value"]), boolean(json["required"]))
+            return FieldContent(id, strOr(json["text"], ""), strOr(json["explain"], ""), str(json["value"]), boolean(json["required"]), str(json["format"])?.takeIf { it == "email" })
         }
     }
 }
